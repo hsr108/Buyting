@@ -1,0 +1,9 @@
+{
+  "short_name": "Buyting Admin",
+  "name": "Buyting Admin",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#15202b",
+  "background_color": "#f3f4f7"
+}

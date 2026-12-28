@@ -1,12 +1,12 @@
-# Premium eCommerce Workspace
+# Buyting
 
 > Rebuilt from my earlier MERN project, first published under a previous GitHub account.
 
-Welcome to the **eCommerce Suite**, a unified, full-stack, and modular shopping platform. This workspace consists of three independent web packages working together:
+Welcome to the **Buyting**, a unified, full-stack, and modular shopping platform. This workspace consists of three independent web packages working together:
 
-1. 📂 **`ecommerce-backend`**: Node.js/Express REST API serving all data, operations, and authentication.
-2. 📂 **`ecommerce-frontend`**: React 19/Vite/TailwindCSS consumer-facing shopping website.
-3. 📂 **`ecommerce-admin-portal`**: React/Material-UI dashboard for inventory and order management.
+1. 📂 **`buyting-backend`**: Node.js/Express REST API serving all data, operations, and authentication.
+2. 📂 **`buyting-frontend`**: React 19/Vite/TailwindCSS consumer-facing shopping website.
+3. 📂 **`buyting-admin-portal`**: React/Material-UI dashboard for inventory and order management.
 
 ---
 
@@ -16,9 +16,9 @@ The following diagram describes how the packages communicate:
 
 ```mermaid
 graph TD
-    User[Consumer Web App] -->|Browser Actions| Frontend[ecommerce-frontend: Port 5173 / 5174]
-    Admin[Store Manager] -->|Inventory & Orders| AdminPortal[ecommerce-admin-portal: Port 3000]
-    Frontend -->|Axios REST Requests / JWT| Backend[ecommerce-backend: Port 8000]
+    User[Consumer Web App] -->|Browser Actions| Frontend[buyting-frontend: Port 5173 / 5174]
+    Admin[Store Manager] -->|Inventory & Orders| AdminPortal[buyting-admin-portal: Port 3000]
+    Frontend -->|Axios REST Requests / JWT| Backend[buyting-backend: Port 8000]
     AdminPortal -->|Axios REST Requests / JWT| Backend
     Backend -->|Mongoose ODM| Database[(MongoDB Database)]
 ```
@@ -29,11 +29,11 @@ graph TD
 
 Ensure you have **Node.js (v18+)** installed. 
 
-### Step 1: Running the Backend API (`ecommerce-backend`)
+### Step 1: Running the Backend API (`buyting-backend`)
 The backend serves as the central data gateway.
 1. Navigate into the backend directory:
    ```bash
-   cd ecommerce-backend
+   cd buyting-backend
    ```
 2. Install the server dependencies:
    ```bash
@@ -51,11 +51,11 @@ The backend serves as the central data gateway.
 
 ---
 
-### Step 2: Running the User Frontend (`ecommerce-frontend`)
+### Step 2: Running the User Frontend (`buyting-frontend`)
 This is the storefront where users browse products, add items to their cart, and checkout.
 1. Navigate into the frontend directory:
    ```bash
-   cd ../ecommerce-frontend
+   cd ../buyting-frontend
    ```
 2. Install the client dependencies:
    ```bash
@@ -70,11 +70,11 @@ This is the storefront where users browse products, add items to their cart, and
 
 ---
 
-### Step 3: Running the Admin Portal (`ecommerce-admin-portal`)
+### Step 3: Running the Admin Portal (`buyting-admin-portal`)
 This is the portal for managing inventory, tracking orders, and editing products.
 1. Navigate into the admin portal directory:
    ```bash
-   cd ../ecommerce-admin-portal
+   cd ../buyting-admin-portal
    ```
 2. Install the dashboard dependencies:
    ```bash
@@ -95,12 +95,12 @@ For the client applications (storefront and admin portal) to talk to the backend
 ### 1. Connecting Frontend & Admin to the Backend URL
 - **User Storefront**:
   - Automatically defaults to `http://localhost:8000/api/v1` for API requests.
-  - To override this (e.g. when connecting to a production server), create a `.env` file in `ecommerce-frontend/` and add:
+  - To override this (e.g. when connecting to a production server), create a `.env` file in `buyting-frontend/` and add:
     ```env
     VITE_API_URL=https://your-live-backend-url.com/api/v1
     ```
 - **Admin Portal**:
-  - The admin portal references its API URL in its `.env` file (`ecommerce-admin-portal/.env`).
+  - The admin portal references its API URL in its `.env` file (`buyting-admin-portal/.env`).
   - Make sure the URL matches your running backend port:
     ```env
     REACT_APP_API_URL=http://localhost:8000/api/v1
@@ -108,7 +108,7 @@ For the client applications (storefront and admin portal) to talk to the backend
 
 ### 2. Whitelisting Client Ports in Backend CORS (Crucial)
 Because the frontend and admin run on different ports than the backend, the backend will block requests by default due to browser Cross-Origin Resource Sharing (CORS) security.
-- Open `ecommerce-backend/.env` and locate the `CORS_ORIGIN` variable.
+- Open `buyting-backend/.env` and locate the `CORS_ORIGIN` variable.
 - Ensure **all** active client ports are explicitly whitelisted (separated by commas, with no spaces):
   ```env
   CORS_ORIGIN=http://localhost:5173,http://localhost:5174,http://localhost:3000
@@ -119,11 +119,11 @@ Because the frontend and admin run on different ports than the backend, the back
 The backend requires a successful MongoDB connection to operate:
 - Local Database: If using a local database, make sure MongoDB is started on your computer (`net start MongoDB` on Windows) and `.env` has:
   ```env
-  MONGODB_URI=mongodb://127.0.0.1:27017/ecommerce
+  MONGODB_URI=mongodb://127.0.0.1:27017/buyting
   ```
 - Atlas Cloud Database: If using MongoDB Atlas, ensure your cluster connection string contains the correct database user and password:
   ```env
-  MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.abcde.mongodb.net/ecommerce
+  MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.abcde.mongodb.net/buyting
   ```
 
 ---
@@ -146,8 +146,8 @@ If the backend is connected to the database and running, you will see:
 3. Refresh the page or try to register/login.
 4. Verify the requests sent to the backend (`http://localhost:8000/api/v1/...`):
    - **200/201 Status**: Connection is successful.
-   - **CORS Error / Blocked**: The backend is running, but you need to add your client's URL (including port) to the `CORS_ORIGIN` in `ecommerce-backend/.env`.
-   - **Connection Refused / Network Error**: The backend server is not running. Go to `ecommerce-backend/` and run `npm run dev`.
+   - **CORS Error / Blocked**: The backend is running, but you need to add your client's URL (including port) to the `CORS_ORIGIN` in `buyting-backend/.env`.
+   - **Connection Refused / Network Error**: The backend server is not running. Go to `buyting-backend/` and run `npm run dev`.
 
 ### Check 3: Intercepting Development OTP Codes
 If you register a new account on the local storefront, the backend will attempt to send a verification email. If you are using placeholder email settings:
@@ -164,7 +164,7 @@ If you register a new account on the local storefront, the backend will attempt 
 
 
 
-<!-- Walkthrough of eCommerce Backend Debug & User Persistence Updates
+<!-- Walkthrough of Buyting Backend Debug & User Persistence Updates
 We have successfully resolved the nodemon crashing bugs, relaxed validation limitations, updated the root setup guidelines, and restructured the account creation flow to require verification before credentials persist in the database.
 
 Changes Made
@@ -201,16 +201,16 @@ validator.middleware.js
 Supported development warnings for OTPs when SMTP servers are configured with placeholder credentials.
 3. Diagnosis & Verification Documentation
 Created 
-eCommerce/issues.md
+Buyting/issues.md
  listing database, lifecycle, and registration persistence flow issues.
 Updated 
-eCommerce/README.md
+Buyting/README.md
  with comprehensive troubleshooting guides for database authentication, CORS config requirements, browser DevTools Network inspect guides, local development SMTP bypass codes, and connecting the Frontend, Backend, and Admin Portal.
 Verification Results
 Ran node --check src/index.js confirming backend files compile correctly.
 Checked npm run build in the user frontend to confirm zero build errors.
 Confirmed that registration requests do not write entries to the users collection prior to entering verification codes, keeping the database free of unverified accounts.
-Adding eCommerce Frontend and Readme
+Adding Buyting Frontend and Readme
 I am not able to create an account it is showing validation error, why? fix it.
 5:49 PM
 I have analyzed the issues, applied code fixes to both the backend crashes and the registration validation blockages, created the issues log, and updated the setup documentation.
@@ -318,7 +318,7 @@ I have updated the workspace-level README.md to document the entire project setu
 Detailed Port Mapping:
 Added descriptions of default ports for the Backend (8000), User Storefront (5173 / 5174), and Admin Portal (3000).
 CORS Whitelisting Guidance:
-Explained how to modify the CORS_ORIGIN variable inside ecommerce-backend/.env (e.g. CORS_ORIGIN=http://localhost:5173,http://localhost:5174,http://localhost:3000) so the server allows requests from both the storefront and admin panels.
+Explained how to modify the CORS_ORIGIN variable inside buyting-backend/.env (e.g. CORS_ORIGIN=http://localhost:5173,http://localhost:5174,http://localhost:3000) so the server allows requests from both the storefront and admin panels.
 Database Troubleshooting:
 Documented solutions for database connection issues (Mongoose authentication errors on Atlas vs. local service startup checks).
 Interactive Verification Steps:
@@ -344,7 +344,7 @@ IMPORTANT
 Security: We will store the password as a pre-hashed bcrypt string inside the temporary OTP document to prevent storing cleartext password data in the temporary collection.
 Schema Integration: We will update the userSchema pre-save hook in user.model.js to detect already-hashed passwords and avoid double-hashing when creating the final user document.
 Proposed Changes
-Component 1: Schema Updates (ecommerce-backend)
+Component 1: Schema Updates (buyting-backend)
 [MODIFY] 
 otp.model.js
 Expand the OTP schema to store temporary registration values:
@@ -357,7 +357,7 @@ countryCode (String, default: "+91")
 user.model.js
 Update the pre-save hook on the userSchema to verify if this.password is already a bcrypt hash before invoking bcrypt.hash, preventing double-hashing.
 
-Component 2: Auth Controllers (ecommerce-backend)
+Component 2: Auth Controllers (buyting-backend)
 [MODIFY] 
 auth.controller.js
 registerUser:
@@ -393,7 +393,7 @@ Register a test account from the frontend and complete the verification steps. V
 
 
 
-<!-- eCommerce User Persistence Task List
+<!-- Buyting User Persistence Task List
  Restrict User Persistence until verified via OTP
  Update otp.model.js schema
  Update user.model.js pre-save password check
@@ -411,7 +411,7 @@ Register a test account from the frontend and complete the verification steps. V
 
 
 
-<!-- # Identified Issues in eCommerce Project
+<!-- # Identified Issues in Buyting Project
 
 This document outlines the bugs and configuration issues found in the project and how to resolve them.
 
@@ -423,10 +423,10 @@ This document outlines the bugs and configuration issues found in the project an
 * **Description**: The nodemon process crashes on boot with the error `bad auth : authentication failed` (when using Atlas) or `TopologyDescription Unknown` (when using local MongoDB).
 * **Cause**: 
   - The `MONGODB_URI` in `.env` contains invalid credentials or the username/password has expired on the Atlas database cluster.
-  - A local URI (`mongodb://127.0.0.1:27017/ecommerce`) fails because a local MongoDB service is not installed or running.
+  - A local URI (`mongodb://127.0.0.1:27017/buyting`) fails because a local MongoDB service is not installed or running.
 * **Impact**: Mongoose throws a fatal connection error, triggering `process.exit(1)` and crashing nodemon.
 * **Solution**:
-  - Update `MONGODB_URI` in `ecommerce-backend/.env` with a valid, active MongoDB Atlas connection string.
+  - Update `MONGODB_URI` in `buyting-backend/.env` with a valid, active MongoDB Atlas connection string.
   - If testing locally, install MongoDB Community Server and ensure the service is running (`net start MongoDB` on Windows).
 
 ### B. ES Module Import Hoisting (Lifecycle Bug)
@@ -450,7 +450,7 @@ This document outlines the bugs and configuration issues found in the project an
 * **Description**: Once the backend database is connected and a user attempts registration, they get a `Failed to send verification email` 500 error.
 * **Cause**: The registration controller (`auth.controller.js`) triggers an OTP generation and calls `sendOTPEmail()`. Because the `.env` file contains dummy SMTP credentials (`dummy_user@gmail.com`/`dummy_pass`), SMTP connection fails. The controller throws an `ApiError(500)` and fails registration.
 * **Solution**: 
-  - For full functionality, update `EMAIL_USER` and `EMAIL_PASS` in `ecommerce-backend/.env` with a real Gmail account and a Gmail App Password.
+  - For full functionality, update `EMAIL_USER` and `EMAIL_PASS` in `buyting-backend/.env` with a real Gmail account and a Gmail App Password.
   - For local testing without email setup, we can modify the controller to print the OTP to the console and succeed even if email delivery fails (detailed below in the README).
 
 ### C. Strict Password Rules

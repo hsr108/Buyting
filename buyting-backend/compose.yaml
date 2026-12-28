@@ -1,0 +1,82 @@
+name: buyting
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: buyting
+      POSTGRES_PASSWORD: buyting
+      POSTGRES_DB: buyting
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "buyting"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:8
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # First run: create the replica set. After that: healthy once writable.
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - |
+          try { rs.status() } catch { rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "mongo:27017" }] }) }
+          if (!db.hello().isWritablePrimary) quit(1)
+      interval: 5s
+      timeout: 10s
+      retries: 10
+
+  api:
+    build: .
+    init: true
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/buyting?replicaSet=rs0
+      DATABASE_URL: postgres://buyting:buyting@postgres:5432/buyting
+      REDIS_HOST: redis
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+
+  shop:
+    build: ../buyting-frontend
+    ports:
+      - "127.0.0.1:5173:80"
+
+  admin:
+    build: ../buyting-admin-portal
+    ports:
+      - "127.0.0.1:3000:80"
+
+volumes:
+  postgres-data:
+  mongo-data:

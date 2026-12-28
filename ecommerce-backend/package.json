@@ -20,7 +20,7 @@
   },
   "homepage": "https://github.com/hsr108/Buyting#readme",
   "engines": {
-    "node": "18.x"
+    "node": "24.x"
   },
   "dependencies": {
     "archiver": "^7.0.1",

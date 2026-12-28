@@ -36,6 +36,7 @@ export const generateOTP = (length = 6) => {
  */
 export const sendOTPEmail = async (email, otp, name) => {
     try {
+        const transporter = createTransporter();
         // 2. Define the email payload
         const mailOptions = {
             from: `"Buyting" <${process.env.EMAIL_USER}>`,

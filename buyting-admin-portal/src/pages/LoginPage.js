@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material';
 import Logo from '../components/ui/Logo';
+import PasswordField from '../components/ui/PasswordField';
 import useAuth from '../context/useAuth';
 import useForm from '../hooks/useForm';
 
@@ -27,7 +28,7 @@ export default function LoginPage() {
         <Logo />
         <Typography variant="h1">Log in</Typography>
         <TextField label="Email" name="email" type="email" autoComplete="email" required value={values.email} onChange={onChange} />
-        <TextField label="Password" name="password" type="password" autoComplete="current-password" required value={values.password} onChange={onChange} />
+        <PasswordField label="Password" name="password" autoComplete="current-password" required value={values.password} onChange={onChange} />
         {state.error && <Alert severity="error">{state.error}</Alert>}
         <Button type="submit" variant="contained" disabled={state.busy}>
           {state.busy ? 'Logging in…' : 'Log in'}

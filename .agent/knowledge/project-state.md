@@ -20,7 +20,7 @@ An online shop project being moved from a MERN demo to PostgreSQL + Redis + Mong
 |---|---|---|
 | 0 | One repo, clean-up, Node 24 | Done |
 | 1 | Docker Compose | Done |
-| 2 | PostgreSQL schema, move simple parts | Not started |
+| 2 | PostgreSQL schema, move simple parts | In progress |
 | 3 | Checkout that cannot oversell | Not started |
 | 4 | Test: 100 buyers, 10 units | Not started |
 | 5 | Idempotency key | Not started |
@@ -75,4 +75,4 @@ Deploy is planned after Steps 0-6 and 8. Nothing is deployed now.
   - Step 5: the server does not stop a repeated order request
   - Step 6: the shop never opens Razorpay, payment is not matched to its order, webhook signature is not checked, failed payments do not return stock
   - Step 7: search text goes straight into a regex
-  - Step 8: OTP email fails, OTPs are stored as plain text
+  - Step 8: OTPs are stored as plain text

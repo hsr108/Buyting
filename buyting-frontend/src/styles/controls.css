@@ -78,6 +78,11 @@
     border-radius: 0.9rem;
   }
 
+  /* Edge adds its own eye button. Ours is enough. */
+  .field::-ms-reveal {
+    display: none;
+  }
+
   .link {
     color: var(--color-accent-deep);
     font-weight: 600;

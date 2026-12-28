@@ -1,5 +1,7 @@
 # Premium eCommerce Workspace
 
+> Rebuilt from my earlier MERN project, first published under a previous GitHub account.
+
 Welcome to the **eCommerce Suite**, a unified, full-stack, and modular shopping platform. This workspace consists of three independent web packages working together:
 
 1. 📂 **`ecommerce-backend`**: Node.js/Express REST API serving all data, operations, and authentication.
@@ -420,7 +422,7 @@ This document outlines the bugs and configuration issues found in the project an
 ### A. MongoDB Authentication Failure (Atlas / Local)
 * **Description**: The nodemon process crashes on boot with the error `bad auth : authentication failed` (when using Atlas) or `TopologyDescription Unknown` (when using local MongoDB).
 * **Cause**: 
-  - The `MONGODB_URI` in `.env` (`mongodb+srv://whoami:Harshit108...`) contains invalid credentials or the username/password has expired on the Atlas database cluster.
+  - The `MONGODB_URI` in `.env` contains invalid credentials or the username/password has expired on the Atlas database cluster.
   - A local URI (`mongodb://127.0.0.1:27017/ecommerce`) fails because a local MongoDB service is not installed or running.
 * **Impact**: Mongoose throws a fatal connection error, triggering `process.exit(1)` and crashing nodemon.
 * **Solution**:

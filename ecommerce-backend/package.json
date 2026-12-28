@@ -11,14 +11,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hsr108/ecommerce.git"
+    "url": "git+https://github.com/hsr108/Buyting.git"
   },
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/hsr108/ecommerce/issues"
+    "url": "https://github.com/hsr108/Buyting/issues"
   },
-  "homepage": "https://github.com/hsr108/ecommerce#readme",
+  "homepage": "https://github.com/hsr108/Buyting#readme",
   "engines": {
     "node": "18.x"
   },

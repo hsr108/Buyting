@@ -44,7 +44,7 @@ Once running, the API documentation is available at:
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/hsr108/ecommerce.git
+git clone https://github.com/hsr108/Buyting.git
 cd ecommerce-backend
 ```
 

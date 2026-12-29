@@ -15,12 +15,9 @@ import {
   moveWishlistToCart
 } from "../controllers/user/wishlist.controller.js";
 import { createOrder } from "../controllers/user/order/createOrder.js";
-import {
-  getUserOrders,
-  getOrderById,
-  cancelOrder,
-  getOrderTracking
-} from "../controllers/user/order.controller.js";
+import { getUserOrders } from "../controllers/user/order/getUserOrders.js";
+import { getOrderById } from "../controllers/user/order/getOrderById.js";
+import { cancelOrder } from "../controllers/user/order.controller.js";
 import { addAddress } from "../controllers/user/address/addAddress.js";
 import { getUserAddresses } from "../controllers/user/address/getUserAddresses.js";
 import { updateAddress } from "../controllers/user/address/updateAddress.js";
@@ -595,21 +592,6 @@ router.post("/wishlist/move-to-cart", moveWishlistToCart);
  *         schema:
  *           type: integer
  *           default: 10
- *       - in: query
- *         name: status
- *         schema:
- *           type: string
- *           enum: [pending, processing, shipped, delivered, cancelled]
- *       - in: query
- *         name: startDate
- *         schema:
- *           type: string
- *           format: date
- *       - in: query
- *         name: endDate
- *         schema:
- *           type: string
- *           format: date
  *     responses:
  *       200:
  *         description: Orders retrieved successfully
@@ -709,7 +691,7 @@ router.post("/orders",
  *       200:
  *         description: Order details retrieved successfully
  */
-router.get("/orders/:id", isValidObjectId("id"), validate, getOrderById);
+router.get("/orders/:id", isValidId("id"), validate, getOrderById);
 
 /**
  * @swagger
@@ -744,27 +726,6 @@ router.patch("/orders/:id/cancel",
   validate, 
   cancelOrder
 );
-
-/**
- * @swagger
- * /api/v1/user/orders/{id}/tracking:
- *   get:
- *     summary: Get order tracking information
- *     tags: [User Orders]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Order tracking information retrieved successfully
- */
-router.get("/orders/:id/tracking", isValidObjectId("id"), validate, getOrderTracking);
-
 
 // ADDRESS ROUTES
 /**

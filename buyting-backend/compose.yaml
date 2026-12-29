@@ -18,6 +18,15 @@ services:
       timeout: 5s
       retries: 10
 
+  # A web page to look at the database. For local use only.
+  adminer:
+    image: adminer:5
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      - postgres
+
+
   redis:
     image: redis:8-alpine
     ports:

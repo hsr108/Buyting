@@ -20,12 +20,8 @@ import { getUserAddresses } from "../controllers/user/address/getUserAddresses.j
 import { updateAddress } from "../controllers/user/address/updateAddress.js";
 import { deleteAddress } from "../controllers/user/address/deleteAddress.js";
 import { setDefaultAddress } from "../controllers/user/address/setDefaultAddress.js";
-import {
-  createReview,
-  getUserReviews,
-  updateReview,
-  deleteReview
-} from "../controllers/user/review.controller.js";
+import { createReview } from "../controllers/user/review/createReview.js";
+import { getProductReviews } from "../controllers/user/review/getProductReviews.js";
 import {
   getPersonalizedRecommendations,
   getProductRecommendations,
@@ -846,7 +842,7 @@ router.patch("/addresses/:id/default", isValidId("id"), validate, setDefaultAddr
  *         description: Review created successfully
  */
 router.post("/reviews",
-  body("productId").isMongoId().withMessage("Invalid product ID"),
+  body("productId").isUUID().withMessage("Invalid product ID"),
   body("rating").isInt({ min: 1, max: 5 }).withMessage("Rating must be between 1 and 5"),
   body("comment").trim().isLength({ min: 10, max: 500 }).withMessage("Comment must be between 10 and 500 characters"),
   validate,
@@ -863,10 +859,9 @@ router.post("/reviews",
  *       - bearerAuth: []
  *     parameters:
  *       - in: query
- *         name: page
+ *         name: productId
  *         schema:
- *           type: integer
- *           default: 1
+ *           type: string
  *       - in: query
  *         name: limit
  *         schema:
@@ -876,60 +871,12 @@ router.post("/reviews",
  *       200:
  *         description: Reviews retrieved successfully
  */
-router.get("/reviews", paginationRules, validate, getUserReviews);
-
-/**
- * @swagger
- * /api/v1/user/reviews/{id}:
- *   put:
- *     summary: Update review
- *     tags: [User Reviews]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               rating:
- *                 type: number
- *                 minimum: 1
- *                 maximum: 5
- *               comment:
- *                 type: string
- *     responses:
- *       200:
- *         description: Review updated successfully
- */
-router.put("/reviews/:id", isValidObjectId("id"), validate, updateReview);
-
-/**
- * @swagger
- * /api/v1/user/reviews/{id}:
- *   delete:
- *     summary: Delete review
- *     tags: [User Reviews]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Review deleted successfully
- */
-router.delete("/reviews/:id", isValidObjectId("id"), validate, deleteReview);
+router.get("/reviews",
+  query("productId").isUUID().withMessage("Invalid product ID"),
+  paginationRules,
+  validate,
+  getProductReviews
+);
 
 // RECOMMENDATION ROUTES
 /**

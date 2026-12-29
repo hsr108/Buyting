@@ -1,13 +1,12 @@
 import { Router } from "express";
-import { 
-    registerUser, 
-    verifyEmail, 
-    resendOTP, 
-    loginUser, 
-    googleAuth,
-    logoutUser
-} from "../controllers/auth.controller.js";
-import { verifyJWT, refreshAccessToken } from "../middlewares/auth.middleware.js";
+import { registerUser } from "../controllers/auth/registerUser.js";
+import { verifyEmail } from "../controllers/auth/verifyEmail.js";
+import { resendOTP } from "../controllers/auth/resendOTP.js";
+import { loginUser } from "../controllers/auth/loginUser.js";
+import { googleAuth } from "../controllers/auth/googleAuth.js";
+import { logoutUser } from "../controllers/auth/logoutUser.js";
+import { refreshAccessToken } from "../controllers/auth/refreshAccessToken.js";
+import { verifyJWT } from "../middlewares/auth.middleware.js";
 
 // Import validation middleware
 import { userValidationRules, validate } from "../middlewares/validator.middleware.js";
@@ -165,7 +164,8 @@ const loginValidation = [
     body("email")
         .trim()
         .isEmail()
-        .withMessage("Please enter a valid email address"),
+        .withMessage("Please enter a valid email address")
+        .toLowerCase(),
     body("password")
         .isString()
         .notEmpty()
@@ -178,7 +178,8 @@ const verifyEmailValidation = [
     body("email")
         .trim()
         .isEmail()
-        .withMessage("Please enter a valid email address"),
+        .withMessage("Please enter a valid email address")
+        .toLowerCase(),
     body("otp")
         .isString()
         .isLength({ min: 6, max: 6 })
@@ -191,7 +192,8 @@ const resendOTPValidation = [
     body("email")
         .trim()
         .isEmail()
-        .withMessage("Please enter a valid email address"),
+        .withMessage("Please enter a valid email address")
+        .toLowerCase(),
     validate
 ];
 

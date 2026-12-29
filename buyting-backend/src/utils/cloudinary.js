@@ -18,11 +18,11 @@ const safeDeleteFile = (filePath) => {
     try {
         if (filePath && fs.existsSync(filePath)) {
             fs.unlinkSync(filePath);
-            console.log(`✅ Temporary file deleted: ${filePath}`);
+            console.log(`Temporary file deleted: ${filePath}`);
             return true;
         }
     } catch (error) {
-        console.error(`❌ Error deleting temporary file ${filePath}:`, error);
+        console.error(`Error deleting temporary file ${filePath}:`, error);
     }
     return false;
 };

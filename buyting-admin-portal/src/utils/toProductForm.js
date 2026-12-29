@@ -3,6 +3,7 @@ export default function toProductForm(product) {
     name: product?.name || '',
     description: product?.description || '',
     price: product?.price ?? '',
+    discountPercentage: product?.discountPercentage ?? 0,
     stock: product?.stock ?? '',
     category: product?.category?._id || '',
     features: product?.features || [],

@@ -1,25 +1,18 @@
 import { Router } from "express";
-import {
-  getAllProducts,
-  getProductById,
-  getFeaturedProducts,
-  searchProducts,
-  getProductsByCategory,
-  getRelatedProducts
-} from "../controllers/public/product.controller.js";
-import {
-  getAllCategories,
-  getCategoryById,
-  getCategoryProducts
-} from "../controllers/public/category.controller.js";
-import {
-  globalSearch,
-  getFilterOptions,
-  getSearchSuggestions // Import the new controller
-} from "../controllers/public/search.controller.js";
+import { getAllProducts } from "../controllers/public/product/getAllProducts.js";
+import { getProductById } from "../controllers/public/product/getProductById.js";
+import { getFeaturedProducts } from "../controllers/public/product/getFeaturedProducts.js";
+import { searchProducts } from "../controllers/public/product/searchProducts.js";
+import { getRelatedProducts } from "../controllers/public/product/getRelatedProducts.js";
+import { getAllCategories } from "../controllers/public/category/getAllCategories.js";
+import { getCategoryById } from "../controllers/public/category/getCategoryById.js";
+import { getCategoryProducts } from "../controllers/public/category/getCategoryProducts.js";
+import { globalSearch } from "../controllers/public/search/globalSearch.js";
+import { getFilterOptions } from "../controllers/public/search/getFilterOptions.js";
+import { getSearchSuggestions } from "../controllers/public/search/getSearchSuggestions.js";
 import {
   paginationRules,
-  isValidObjectId,
+  isValidId,
   validate
 } from "../middlewares/validator.middleware.js";
 import { query } from "express-validator";
@@ -127,7 +120,7 @@ const router = Router();
 const productSearchValidation = [
   query("q").optional().isString().trim().isLength({ min: 1, max: 100 })
     .withMessage("Search query must be between 1 and 100 characters"),
-  query("category").optional().isMongoId().withMessage("Invalid category ID"),
+  query("category").optional().isUUID().withMessage("Invalid category ID"),
   query("minPrice").optional().isFloat({ min: 0 }).withMessage("Minimum price must be a positive number"),
   query("maxPrice").optional().isFloat({ min: 0 }).withMessage("Maximum price must be a positive number"),
   query("sort").optional().isIn(["price", "name", "rating", "newest", "popularity"])
@@ -300,7 +293,7 @@ router.get("/products/search",
 
 /**
  * @swagger
- * /api/v1/public/products/category/{categoryId}:
+ * /api/v1/public/products/category/{id}:
  *   get:
  *     summary: Get products by category
  *     tags: [Public Products]
@@ -332,10 +325,10 @@ router.get("/products/search",
  *       404:
  *         description: Category not found
  */
-router.get("/products/category/:categoryId", 
-  isValidObjectId("categoryId"),
+router.get("/products/category/:id", 
+  isValidId("id"),
   productSearchValidation,
-  getProductsByCategory
+  getCategoryProducts
 );
 
 /**
@@ -358,7 +351,7 @@ router.get("/products/category/:categoryId",
  *         description: Product not found
  */
 router.get("/products/:id", 
-  isValidObjectId("id"),
+  isValidId("id"),
   validate,
   trackProductView,
   getProductById
@@ -390,7 +383,7 @@ router.get("/products/:id",
  *         description: Related products retrieved successfully
  */
 router.get("/products/:id/related", 
-  isValidObjectId("id"),
+  isValidId("id"),
   query("limit").optional().isInt({ min: 1, max: 12 }).withMessage("Limit must be between 1 and 12"),
   validate,
   getRelatedProducts
@@ -448,7 +441,7 @@ router.get("/categories",
  *         description: Category not found
  */
 router.get("/categories/:id", 
-  isValidObjectId("id"),
+  isValidId("id"),
   validate,
   getCategoryById
 );
@@ -471,7 +464,7 @@ router.get("/categories/:id",
  *         description: Category products retrieved successfully
  */
 router.get("/categories/:id/products", 
-  isValidObjectId("id"),
+  isValidId("id"),
   productSearchValidation,
   getCategoryProducts
 );
@@ -553,7 +546,7 @@ router.get("/search",
  *         description: Filter options retrieved successfully
  */
 router.get("/filters",
-  query("category").optional().isMongoId().withMessage("Invalid category ID"),
+  query("category").optional().isUUID().withMessage("Invalid category ID"),
   validate,
   getFilterOptions
 );

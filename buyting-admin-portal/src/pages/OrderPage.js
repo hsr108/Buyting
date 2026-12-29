@@ -11,7 +11,7 @@ import PageHeader from '../components/ui/PageHeader';
 import useApi from '../hooks/useApi';
 import api from '../services/api';
 
-const CAN_DELETE = ['pending', 'cancelled', 'refunded'];
+const CAN_DELETE = ['cancelled', 'refunded'];
 
 export default function OrderPage() {
   const { id } = useParams();

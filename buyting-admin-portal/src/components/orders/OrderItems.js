@@ -4,13 +4,6 @@ import formatPrice from '../../utils/formatPrice';
 import productImage from '../../utils/productImage';
 
 export default function OrderItems({ order }) {
-  const totals = [
-    ['Items', order.subtotal],
-    ['Delivery', order.shipping],
-    ['Tax', order.tax],
-    ['Discount', -order.discount],
-  ];
-
   return (
     <Panel title="Items">
       {order.items.map(({ product, quantity, price }, index) => (
@@ -26,12 +19,6 @@ export default function OrderItems({ order }) {
         </Box>
       ))}
       <Box sx={{ borderTop: 1, borderColor: 'divider', pt: 1.5, display: 'grid', gap: 0.75 }}>
-        {totals.map(([label, amount]) => (
-          <Box key={label} sx={{ display: 'flex', justifyContent: 'space-between', color: 'text.secondary' }}>
-            <span>{label}</span>
-            <span>{formatPrice(amount)}</span>
-          </Box>
-        ))}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '1.1rem' }}>
           <span>Total</span>
           <span>{formatPrice(order.total)}</span>

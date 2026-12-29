@@ -40,3 +40,8 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Edge adds its own eye button. Ours is enough. */
+input::-ms-reveal {
+  display: none;
+}

@@ -7,6 +7,8 @@ import { fileURLToPath } from "url";
 import { scheduleDailyCleanup } from "./utils/cleanupTempFiles.js";
 import userRoutes from "./routes/user.routes.js";
 import paymentRoutes from "./routes/payment.routes.js";
+import { pool } from "./db/postgres.js";
+import { asyncHandler } from "./utils/asyncHandler.js";
 
 // Import security middlewares
 import { 
@@ -98,13 +100,15 @@ const PORT = process.env.PORT || 8000;
 swaggerDocs(app, PORT);
 
 // Health check endpoint
-app.get("/api/health", (req, res) => {
+app.get("/api/health", asyncHandler(async (req, res) => {
+    const { rows } = await pool.query("SELECT count(*)::int AS products FROM products");
     res.status(200).json({
         success: true,
         message: "API is running",
+        products: rows[0].products,
         timestamp: new Date()
     });
-});
+}));
 
 // Root endpoint - added for Render
 app.get("/", (req, res) => {

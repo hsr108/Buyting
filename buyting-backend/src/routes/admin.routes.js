@@ -4,28 +4,21 @@ import { verifyAdmin } from "../middlewares/admin.middleware.js";
 import { uploadProductImage, fileCleanupAfterResponse } from "../middlewares/multer.middleware.js";
 
 // Import controllers
-import {
-    createProduct,
-    getAllProducts,
-    getProductById,
-    updateProduct,
-    deleteProduct
-} from "../controllers/admin/product.controller.js";
+import { createProduct } from "../controllers/admin/product/createProduct.js";
+import { getAllProducts } from "../controllers/admin/product/getAllProducts.js";
+import { getProductById } from "../controllers/admin/product/getProductById.js";
+import { updateProduct } from "../controllers/admin/product/updateProduct.js";
+import { deleteProduct } from "../controllers/admin/product/deleteProduct.js";
 
-import {
-    createCategory,
-    getAllCategories,
-    getCategoryById,
-    updateCategory,
-    deleteCategory
-} from "../controllers/admin/category.controller.js";
-
-import {
-    getAllOrders,
-    getOrderById,
-    updateOrderStatus,
-    deleteOrder
-} from "../controllers/admin/order.controller.js";
+import { createCategory } from "../controllers/admin/category/createCategory.js";
+import { getAllCategories } from "../controllers/admin/category/getAllCategories.js";
+import { getCategoryById } from "../controllers/admin/category/getCategoryById.js";
+import { updateCategory } from "../controllers/admin/category/updateCategory.js";
+import { deleteCategory } from "../controllers/admin/category/deleteCategory.js";
+import { getAllOrders } from "../controllers/admin/order/getAllOrders.js";
+import { getOrderById } from "../controllers/admin/order/getOrderById.js";
+import { updateOrderStatus } from "../controllers/admin/order/updateOrderStatus.js";
+import { deleteOrder } from "../controllers/admin/order/deleteOrder.js";
 
 import {
     getAllUsers,
@@ -49,6 +42,7 @@ import {
     orderStatusValidationRules,
     paginationRules,
     isValidObjectId,
+    isValidId,
     validate 
 } from "../middlewares/validator.middleware.js";
 
@@ -465,7 +459,7 @@ router.get(
  */
 router.get(
     "/products/:id",
-    isValidObjectId("id"),
+    isValidId("id"),
     validate,
     getProductById
 );
@@ -539,9 +533,10 @@ router.get(
  */
 router.put(
     "/products/:id",
-    isValidObjectId("id"),
+    isValidId("id"),
     fileCleanupAfterResponse,
     uploadProductImage.array("images", 5), // Handle up to 5 image uploads
+    productValidationRules,
     validate,
     updateProduct
 );
@@ -575,7 +570,7 @@ router.put(
  */
 router.delete(
     "/products/:id",
-    isValidObjectId("id"),
+    isValidId("id"),
     validate,
     deleteProduct
 );
@@ -665,7 +660,7 @@ router.get("/categories", getAllCategories);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.get("/categories/:id", isValidObjectId("id"), validate, getCategoryById);
+router.get("/categories/:id", isValidId("id"), validate, getCategoryById);
 
 /**
  * @swagger
@@ -702,7 +697,7 @@ router.get("/categories/:id", isValidObjectId("id"), validate, getCategoryById);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.put("/categories/:id", isValidObjectId("id"), categoryValidationRules, validate, updateCategory);
+router.put("/categories/:id", isValidId("id"), categoryValidationRules, validate, updateCategory);
 
 /**
  * @swagger
@@ -731,7 +726,7 @@ router.put("/categories/:id", isValidObjectId("id"), categoryValidationRules, va
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.delete("/categories/:id", isValidObjectId("id"), validate, deleteCategory);
+router.delete("/categories/:id", isValidId("id"), validate, deleteCategory);
 
 // ORDER ROUTES
 /**
@@ -756,45 +751,10 @@ router.delete("/categories/:id", isValidObjectId("id"), validate, deleteCategory
  *           default: 10
  *         description: Number of items per page
  *       - in: query
- *         name: sort
- *         schema:
- *           type: string
- *           default: createdAt
- *         description: Field to sort by
- *       - in: query
- *         name: order
- *         schema:
- *           type: string
- *           enum: [asc, desc]
- *           default: desc
- *         description: Sort order
- *       - in: query
  *         name: status
  *         schema:
  *           $ref: '#/components/schemas/OrderStatus'
  *         description: Filter by order status
- *       - in: query
- *         name: startDate
- *         schema:
- *           type: string
- *           format: date
- *         description: Filter by start date (format YYYY-MM-DD)
- *       - in: query
- *         name: endDate
- *         schema:
- *           type: string
- *           format: date
- *         description: Filter by end date (format YYYY-MM-DD)
- *       - in: query
- *         name: minAmount
- *         schema:
- *           type: number
- *         description: Filter by minimum order amount
- *       - in: query
- *         name: maxAmount
- *         schema:
- *           type: number
- *         description: Filter by maximum order amount
  *     responses:
  *       200:
  *         description: List of orders
@@ -832,7 +792,7 @@ router.get("/orders", paginationRules, validate, getAllOrders);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.get("/orders/:id", isValidObjectId("id"), validate, getOrderById);
+router.get("/orders/:id", isValidId("id"), validate, getOrderById);
 
 /**
  * @swagger
@@ -860,10 +820,6 @@ router.get("/orders/:id", isValidObjectId("id"), validate, getOrderById);
  *             properties:
  *               status:
  *                 $ref: '#/components/schemas/OrderStatus'
- *               notes:
- *                 type: string
- *               trackingNumber:
- *                 type: string
  *     responses:
  *       200:
  *         description: Order status updated successfully
@@ -876,7 +832,7 @@ router.get("/orders/:id", isValidObjectId("id"), validate, getOrderById);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.patch("/orders/:id/status", isValidObjectId("id"), orderStatusValidationRules, validate, updateOrderStatus);
+router.patch("/orders/:id/status", isValidId("id"), orderStatusValidationRules, validate, updateOrderStatus);
 
 /**
  * @swagger
@@ -905,7 +861,7 @@ router.patch("/orders/:id/status", isValidObjectId("id"), orderStatusValidationR
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.delete("/orders/:id", isValidObjectId("id"), validate, deleteOrder);
+router.delete("/orders/:id", isValidId("id"), validate, deleteOrder);
 
 // USER ROUTES
 /**

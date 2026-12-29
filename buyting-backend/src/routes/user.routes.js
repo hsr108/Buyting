@@ -1,47 +1,27 @@
 import { Router } from "express";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
-import {
-  getUserProfile,
-  updateUserProfile,
-  changePassword,
-  uploadAvatar,
-  deleteAccount,
-  getUserDashboard
-} from "../controllers/user/profile.controller.js";
-import {
-  addToCart,
-  getCart,
-  updateCartItem,
-  removeFromCart,
-  clearCart,
-  getCartSummary
-} from "../controllers/user/cart.controller.js";
-import {
-  addToWishlist,
-  getWishlist,
-  removeFromWishlist,
-  moveWishlistToCart
-} from "../controllers/user/wishlist.controller.js";
-import {
-  createOrder,
-  getUserOrders,
-  getOrderById,
-  cancelOrder,
-  getOrderTracking
-} from "../controllers/user/order.controller.js";
-import {
-  addAddress,
-  getUserAddresses,
-  updateAddress,
-  deleteAddress,
-  setDefaultAddress
-} from "../controllers/user/address.controller.js";
-import {
-  createReview,
-  getUserReviews,
-  updateReview,
-  deleteReview
-} from "../controllers/user/review.controller.js";
+import { getUserProfile } from "../controllers/user/profile/getUserProfile.js";
+import { updateUserProfile } from "../controllers/user/profile/updateUserProfile.js";
+import { changePassword } from "../controllers/user/profile/changePassword.js";
+import { deleteAccount } from "../controllers/user/profile/deleteAccount.js";
+import { getCart } from "../controllers/user/cart/getCart.js";
+import { addToCart } from "../controllers/user/cart/addToCart.js";
+import { updateCartItem } from "../controllers/user/cart/updateCartItem.js";
+import { removeFromCart } from "../controllers/user/cart/removeFromCart.js";
+import { getWishlist } from "../controllers/user/wishlist/getWishlist.js";
+import { addToWishlist } from "../controllers/user/wishlist/addToWishlist.js";
+import { removeFromWishlist } from "../controllers/user/wishlist/removeFromWishlist.js";
+import { createOrder } from "../controllers/user/order/createOrder.js";
+import { getUserOrders } from "../controllers/user/order/getUserOrders.js";
+import { getOrderById } from "../controllers/user/order/getOrderById.js";
+import { cancelOrder } from "../controllers/user/order/cancelOrder.js";
+import { addAddress } from "../controllers/user/address/addAddress.js";
+import { getUserAddresses } from "../controllers/user/address/getUserAddresses.js";
+import { updateAddress } from "../controllers/user/address/updateAddress.js";
+import { deleteAddress } from "../controllers/user/address/deleteAddress.js";
+import { setDefaultAddress } from "../controllers/user/address/setDefaultAddress.js";
+import { createReview } from "../controllers/user/review/createReview.js";
+import { getProductReviews } from "../controllers/user/review/getProductReviews.js";
 import {
   getPersonalizedRecommendations,
   getProductRecommendations,
@@ -58,12 +38,12 @@ import {
   trackPageTime
 } from "../middlewares/activity.middleware.js";
 import {
-  userValidationRules,
+  addressValidationRules,
+  isValidId,
   paginationRules,
   isValidObjectId,
   validate
 } from "../middlewares/validator.middleware.js";
-import { uploadToMemory } from "../middlewares/multer.middleware.js";
 import { body, query } from "express-validator";
 
 const router = Router();
@@ -337,44 +317,6 @@ router.patch("/change-password",
 
 /**
  * @swagger
- * /api/v1/user/avatar:
- *   post:
- *     summary: Upload user avatar
- *     tags: [User Profile]
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         multipart/form-data:
- *           schema:
- *             type: object
- *             properties:
- *               avatar:
- *                 type: string
- *                 format: binary
- *     responses:
- *       200:
- *         description: Avatar uploaded successfully
- */
-router.post("/avatar", uploadToMemory.single("avatar"), uploadAvatar);
-
-/**
- * @swagger
- * /api/v1/user/dashboard:
- *   get:
- *     summary: Get user dashboard data
- *     tags: [User Profile]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Dashboard data retrieved successfully
- */
-router.get("/dashboard", getUserDashboard);
-
-/**
- * @swagger
  * /api/v1/user/account:
  *   delete:
  *     summary: Delete user account
@@ -455,7 +397,7 @@ router.get("/cart", getCart);
  *         description: Item added to cart successfully
  */
 router.post("/cart",
-  body("productId").isMongoId().withMessage("Invalid product ID"),
+  body("productId").isUUID().withMessage("Invalid product ID"),
   body("quantity").isInt({ min: 1, max: 99 }).withMessage("Quantity must be between 1 and 99"),
   validate,
   trackCartAdd,
@@ -493,7 +435,7 @@ router.post("/cart",
  *         description: Cart item updated successfully
  */
 router.patch("/cart/:productId",
-  isValidObjectId("productId"),
+  isValidId("productId"),
   body("quantity").isInt({ min: 1, max: 99 }),
   validate,
   updateCartItem
@@ -517,35 +459,7 @@ router.patch("/cart/:productId",
  *       200:
  *         description: Item removed from cart successfully
  */
-router.delete("/cart/:productId", isValidObjectId("productId"), validate, removeFromCart);
-
-/**
- * @swagger
- * /api/v1/user/cart:
- *   delete:
- *     summary: Clear entire cart
- *     tags: [User Cart]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Cart cleared successfully
- */
-router.delete("/cart", clearCart);
-
-/**
- * @swagger
- * /api/v1/user/cart/summary:
- *   get:
- *     summary: Get cart summary
- *     tags: [User Cart]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Cart summary retrieved successfully
- */
-router.get("/cart/summary", getCartSummary);
+router.delete("/cart/:productId", isValidId("productId"), validate, removeFromCart);
 
 // WISHLIST ROUTES
 /**
@@ -556,22 +470,11 @@ router.get("/cart/summary", getCartSummary);
  *     tags: [User Wishlist]
  *     security:
  *       - bearerAuth: []
- *     parameters:
- *       - in: query
- *         name: page
- *         schema:
- *           type: integer
- *           default: 1
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           default: 12
  *     responses:
  *       200:
  *         description: Wishlist retrieved successfully
  */
-router.get("/wishlist", paginationRules, validate, getWishlist);
+router.get("/wishlist", getWishlist);
 
 /**
  * @swagger
@@ -597,7 +500,7 @@ router.get("/wishlist", paginationRules, validate, getWishlist);
  *         description: Item added to wishlist successfully
  */
 router.post("/wishlist",
-  body("productId").isMongoId().withMessage("Invalid product ID"),
+  body("productId").isUUID().withMessage("Invalid product ID"),
   validate,
   trackWishlistAdd,
   addToWishlist
@@ -621,35 +524,7 @@ router.post("/wishlist",
  *       200:
  *         description: Item removed from wishlist successfully
  */
-router.delete("/wishlist/:productId", isValidObjectId("productId"), validate, removeFromWishlist);
-
-/**
- * @swagger
- * /api/v1/user/wishlist/move-to-cart:
- *   post:
- *     summary: Move item from wishlist to cart
- *     tags: [User Wishlist]
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - productId
- *             properties:
- *               productId:
- *                 type: string
- *               quantity:
- *                 type: number
- *                 default: 1
- *     responses:
- *       200:
- *         description: Item moved to cart successfully
- */
-router.post("/wishlist/move-to-cart", moveWishlistToCart);
+router.delete("/wishlist/:productId", isValidId("productId"), validate, removeFromWishlist);
 
 // ORDER ROUTES
 /**
@@ -671,21 +546,6 @@ router.post("/wishlist/move-to-cart", moveWishlistToCart);
  *         schema:
  *           type: integer
  *           default: 10
- *       - in: query
- *         name: status
- *         schema:
- *           type: string
- *           enum: [pending, processing, shipped, delivered, cancelled]
- *       - in: query
- *         name: startDate
- *         schema:
- *           type: string
- *           format: date
- *       - in: query
- *         name: endDate
- *         schema:
- *           type: string
- *           format: date
  *     responses:
  *       200:
  *         description: Orders retrieved successfully
@@ -719,7 +579,7 @@ router.get("/orders", paginationRules, validate, getUserOrders);
  *               paymentMethod:
  *                 type: string
  *                 enum: [upi, credit_card, cash_on_delivery]
- *                 description: Payment method (COD only available for pincode 712248)
+ *                 description: Payment method (COD only available for pincodes 110044, 721302, 712248, 110049)
  *               paymentData:
  *                 type: object
  *                 description: Payment specific data
@@ -760,7 +620,12 @@ router.get("/orders", paginationRules, validate, getUserOrders);
  *       400:
  *         description: Invalid request data or payment failed
  */
-router.post("/orders", createOrder);
+router.post("/orders",
+  body("shippingAddressId").isUUID().withMessage("Choose a delivery address"),
+  body("paymentMethod").equals("cash_on_delivery").withMessage("Only cash on delivery works right now"),
+  validate,
+  createOrder
+);
 
 /**
  * @swagger
@@ -780,7 +645,7 @@ router.post("/orders", createOrder);
  *       200:
  *         description: Order details retrieved successfully
  */
-router.get("/orders/:id", isValidObjectId("id"), validate, getOrderById);
+router.get("/orders/:id", isValidId("id"), validate, getOrderById);
 
 /**
  * @swagger
@@ -810,32 +675,11 @@ router.get("/orders/:id", isValidObjectId("id"), validate, getOrderById);
  *         description: Order cancelled successfully
  */
 router.patch("/orders/:id/cancel", 
-  isValidObjectId("id"), 
+  isValidId("id"), 
   body("reason").optional().isLength({ max: 200 }),
   validate, 
   cancelOrder
 );
-
-/**
- * @swagger
- * /api/v1/user/orders/{id}/tracking:
- *   get:
- *     summary: Get order tracking information
- *     tags: [User Orders]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Order tracking information retrieved successfully
- */
-router.get("/orders/:id/tracking", isValidObjectId("id"), validate, getOrderTracking);
-
 
 // ADDRESS ROUTES
 /**
@@ -895,16 +739,7 @@ router.get("/addresses", getUserAddresses);
  *       201:
  *         description: Address added successfully
  */
-router.post("/addresses",
-  body("label").trim().notEmpty().withMessage("Address label is required"),
-  body("street").trim().notEmpty().withMessage("Street address is required"),
-  body("city").trim().notEmpty().withMessage("City is required"),
-  body("state").trim().notEmpty().withMessage("State is required"),
-  body("postalCode").matches(/^[0-9]{6}$/).withMessage("Valid postal code required"),
-  body("country").trim().notEmpty().withMessage("Country is required"),
-  validate,
-  addAddress
-);
+router.post("/addresses", addressValidationRules, validate, addAddress);
 
 /**
  * @swagger
@@ -930,7 +765,7 @@ router.post("/addresses",
  *       200:
  *         description: Address updated successfully
  */
-router.put("/addresses/:id", isValidObjectId("id"), validate, updateAddress);
+router.put("/addresses/:id", isValidId("id"), addressValidationRules, validate, updateAddress);
 
 /**
  * @swagger
@@ -950,7 +785,7 @@ router.put("/addresses/:id", isValidObjectId("id"), validate, updateAddress);
  *       200:
  *         description: Address deleted successfully
  */
-router.delete("/addresses/:id", isValidObjectId("id"), validate, deleteAddress);
+router.delete("/addresses/:id", isValidId("id"), validate, deleteAddress);
 
 /**
  * @swagger
@@ -970,7 +805,7 @@ router.delete("/addresses/:id", isValidObjectId("id"), validate, deleteAddress);
  *       200:
  *         description: Default address set successfully
  */
-router.patch("/addresses/:id/default", isValidObjectId("id"), validate, setDefaultAddress);
+router.patch("/addresses/:id/default", isValidId("id"), validate, setDefaultAddress);
 
 // REVIEW ROUTES
 /**
@@ -1007,7 +842,7 @@ router.patch("/addresses/:id/default", isValidObjectId("id"), validate, setDefau
  *         description: Review created successfully
  */
 router.post("/reviews",
-  body("productId").isMongoId().withMessage("Invalid product ID"),
+  body("productId").isUUID().withMessage("Invalid product ID"),
   body("rating").isInt({ min: 1, max: 5 }).withMessage("Rating must be between 1 and 5"),
   body("comment").trim().isLength({ min: 10, max: 500 }).withMessage("Comment must be between 10 and 500 characters"),
   validate,
@@ -1024,10 +859,9 @@ router.post("/reviews",
  *       - bearerAuth: []
  *     parameters:
  *       - in: query
- *         name: page
+ *         name: productId
  *         schema:
- *           type: integer
- *           default: 1
+ *           type: string
  *       - in: query
  *         name: limit
  *         schema:
@@ -1037,60 +871,12 @@ router.post("/reviews",
  *       200:
  *         description: Reviews retrieved successfully
  */
-router.get("/reviews", paginationRules, validate, getUserReviews);
-
-/**
- * @swagger
- * /api/v1/user/reviews/{id}:
- *   put:
- *     summary: Update review
- *     tags: [User Reviews]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               rating:
- *                 type: number
- *                 minimum: 1
- *                 maximum: 5
- *               comment:
- *                 type: string
- *     responses:
- *       200:
- *         description: Review updated successfully
- */
-router.put("/reviews/:id", isValidObjectId("id"), validate, updateReview);
-
-/**
- * @swagger
- * /api/v1/user/reviews/{id}:
- *   delete:
- *     summary: Delete review
- *     tags: [User Reviews]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Review deleted successfully
- */
-router.delete("/reviews/:id", isValidObjectId("id"), validate, deleteReview);
+router.get("/reviews",
+  query("productId").isUUID().withMessage("Invalid product ID"),
+  paginationRules,
+  validate,
+  getProductReviews
+);
 
 // RECOMMENDATION ROUTES
 /**

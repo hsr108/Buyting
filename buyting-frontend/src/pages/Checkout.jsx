@@ -19,7 +19,7 @@ export default function Checkout() {
   const book = useAddressBook();
   const { placing, error, result, placeOrder } = usePlaceOrder();
   const [pickedId, setPickedId] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('upi');
+  const [paymentMethod, setPaymentMethod] = useState('cash_on_delivery');
 
   if (!user) return <Navigate to="/auth" state={{ from: '/checkout' }} replace />;
   if (result) return <OrderDone {...result} />;

@@ -23,6 +23,14 @@ export default function ProductForm({ product, categories, onSaved }) {
     setState({ busy: true, error: '' });
     const body = toProductBody(values, images.added, images.removed);
     const result = await attempt(() => (product ? api.put(`/admin/products/${product._id}`, body) : api.post('/admin/products', body)));
+    // 409: the admin changed the stock, but it also changed in the shop. Show the new number and let the admin decide.
+    if (result.status === 409) {
+      const { data: fresh } = await attempt(() => api.get(`/admin/products/${product._id}`));
+      if (fresh) {
+        setValues((current) => ({ ...current, stockWas: fresh.stock }));
+        result.error += ` It is now ${fresh.stock}. Check the number you entered and save again.`;
+      }
+    }
     setState({ busy: false, error: result.error || '' });
     if (result.success) onSaved(result);
   };

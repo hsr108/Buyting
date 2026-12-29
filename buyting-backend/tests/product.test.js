@@ -7,6 +7,9 @@ import { sql } from "./helpers/sql.js";
 
 let admin, customer, category, mug;
 const send = (method, path, body, token = admin) => call(method, `/admin/products${path}`, { token, body });
+// Saving an old product also sends the stock that the form showed when it was opened.
+const update = (changes) => send("PUT", `/${mug}`, makeForm({ stockWas: "5", ...changes }));
+const setStock = (stock) => sql("UPDATE products SET stock = $1 WHERE id = $2", [stock, mug]);
 const getProduct = async (id) => (await call("GET", `/public/products/${id}`)).data;
 
 // The admin page sends a form, because a product can have pictures.
@@ -42,7 +45,7 @@ test("a customer cannot add a product", async () => {
 });
 
 test("a discount changes the price to pay", async () => {
-    await send("PUT", `/${mug}`, makeForm({ discountPercentage: "15" }));
+    await update({ discountPercentage: "15" });
     const product = await getProduct(mug);
     assert.equal(product.price, 499.99);
     assert.equal(product.discountedPrice, 424.99);
@@ -58,9 +61,52 @@ for (const [field, value] of Object.entries(wrongValues)) {
     });
 }
 
+test("saving the form does not undo a sale made while it was open", async () => {
+    await setStock(3); // the form opened with 5, then 2 were sold
+    await update({ name: "Blue Mug" });
+    assert.equal((await getProduct(mug)).stock, 3);
+});
+
+test("a changed stock is saved exactly", async () => {
+    await setStock(5);
+    assert.equal((await update({ stock: "15" })).status, 200);
+    assert.equal((await getProduct(mug)).stock, 15);
+});
+
+test("a changed stock is not saved when something was sold meanwhile", async () => {
+    await setStock(3); // the form opened with 5, then 2 were sold
+    const { status, message } = await update({ stock: "15", name: "Lost Mug" });
+    assert.equal(status, 409);
+    assert.match(message, /stock changed/);
+    const product = await getProduct(mug);
+    assert.equal(product.stock, 3);
+    assert.notEqual(product.name, "Lost Mug");
+
+    // The form now knows the stock is 3. The admin saves again.
+    assert.equal((await update({ stock: "15", stockWas: "3" })).status, 200);
+    assert.equal((await getProduct(mug)).stock, 15);
+});
+
+test("30 sales during a save are all counted", async () => {
+    const sell = () => sql("UPDATE products SET stock = stock - 1 WHERE id = $1 AND stock >= 1", [mug]);
+    const sales = () => Array.from({ length: 30 }, sell);
+
+    await setStock(100);
+    await Promise.all([...sales(), update({ name: "Green Mug", stock: "100", stockWas: "100" })]);
+    assert.equal((await getProduct(mug)).stock, 70);
+
+    await setStock(100);
+    const [{ status }] = await Promise.all([update({ stock: "110", stockWas: "100" }), ...sales()]);
+    assert.equal((await getProduct(mug)).stock, status === 200 ? 80 : 70); // saved first, or refused
+});
+
+test("a save without the old stock is refused", async () => {
+    assert.equal((await send("PUT", `/${mug}`, makeForm())).status, 400);
+});
+
 test("pictures are removed by their place in the list", async () => {
     await sql(`UPDATE products SET images = '[{"url":"a"},{"url":"b"},{"url":"c"}]' WHERE id = $1`, [mug]);
-    await send("PUT", `/${mug}`, makeForm({ imagesToRemove: "[0,2]" }));
+    await update({ imagesToRemove: "[0,2]" });
     assert.deepEqual((await getProduct(mug)).images.map(({ url }) => url), ["b"]);
 });
 

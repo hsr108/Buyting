@@ -471,6 +471,9 @@ router.get(
  *                 type: number
  *               stock:
  *                 type: number
+ *               stockWas:
+ *                 type: number
+ *                 description: The stock when the form was opened
  *               category:
  *                 type: string
  *               features:
@@ -506,6 +509,8 @@ router.get(
  *         description: Forbidden - Admin access required
  *       404:
  *         description: Product not found
+ *       409:
+ *         description: The admin changed the stock, but it also changed while the form was open
  */
 router.put(
     "/products/:id",
@@ -513,6 +518,7 @@ router.put(
     fileCleanupAfterResponse,
     uploadProductImage.array("images", 5), // Handle up to 5 image uploads
     productValidationRules,
+    body("stockWas").isInt({ min: 0 }).withMessage("Open the product again and save it once more"),
     validate,
     updateProduct
 );

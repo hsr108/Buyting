@@ -1,0 +1,58 @@
+# A separate copy of the API with its own empty databases, only for tests.
+# They live in memory and disappear when the tests end. Your real data is not used.
+name: buyting-tests
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: buyting
+      POSTGRES_PASSWORD: buyting
+      POSTGRES_DB: buyting_test
+    ports:
+      - "127.0.0.1:5434:5432"
+    tmpfs: /var/lib/postgresql
+    volumes:
+      - ../db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "buyting"]
+      interval: 2s
+      retries: 30
+
+  mongo:
+    image: mongo:8
+    tmpfs:
+      - /data/db
+      - /data/configdb
+
+  api:
+    build: ..
+    init: true
+    # The tests send more than 100 requests, so the limit is raised here only.
+    command: ["sh", "-c", "sed -i 's/max: 100,/max: 100000,/' src/middlewares/security.middleware.js && exec node src/index.js"]
+    environment:
+      PORT: 8000
+      NODE_ENV: development
+      CORS_ORIGIN: http://localhost:5173
+      DATABASE_URL: postgres://buyting:buyting@postgres:5432/buyting_test
+      MONGODB_URI: mongodb://mongo:27017/buyting_test
+      # Not real secrets. They work only in this test copy.
+      ACCESS_TOKEN_SECRET: test-only-access
+      ACCESS_TOKEN_EXPIRY: 1d
+      REFRESH_TOKEN_SECRET: test-only-refresh
+      REFRESH_TOKEN_EXPIRY: 7d
+      EMAIL_SERVICE: none
+      EMAIL_USER: test@example.com
+      EMAIL_PASS: none
+      GOOGLE_CLIENT_ID: none
+    ports:
+      - "127.0.0.1:8001:8000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/api/health"]
+      interval: 2s
+      retries: 30
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_started

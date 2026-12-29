@@ -30,14 +30,14 @@ export const addToCart = asyncHandler(async (req, res) => {
             [cart.id, productId, quantity]
         );
 
-        // This error undoes the change above.
+                // This error undoes the change above.
         if (item.quantity > product.stock) {
             const inBag = item.quantity - quantity;
             throw new ApiError(
                 400,
                 inBag
-                    ? `Only ${product.stock} in stock, and you already have ${inBag} in your bag.`
-                    : `Only ${product.stock} in stock.`
+                    ? `You already have ${inBag} in your bag, and we don't have enough to add ${quantity} more.`
+                    : "Sorry, we don't have that many right now. Please choose a smaller quantity."
             );
         }
     });

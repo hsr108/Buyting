@@ -14,8 +14,8 @@ import {
   removeFromWishlist,
   moveWishlistToCart
 } from "../controllers/user/wishlist.controller.js";
+import { createOrder } from "../controllers/user/order/createOrder.js";
 import {
-  createOrder,
   getUserOrders,
   getOrderById,
   cancelOrder,
@@ -643,7 +643,7 @@ router.get("/orders", paginationRules, validate, getUserOrders);
  *               paymentMethod:
  *                 type: string
  *                 enum: [upi, credit_card, cash_on_delivery]
- *                 description: Payment method (COD only available for pincode 712248)
+ *                 description: Payment method (COD only available for pincodes 110044, 721302, 712248, 110049)
  *               paymentData:
  *                 type: object
  *                 description: Payment specific data
@@ -684,7 +684,12 @@ router.get("/orders", paginationRules, validate, getUserOrders);
  *       400:
  *         description: Invalid request data or payment failed
  */
-router.post("/orders", createOrder);
+router.post("/orders",
+  body("shippingAddressId").isUUID().withMessage("Choose a delivery address"),
+  body("paymentMethod").equals("cash_on_delivery").withMessage("Only cash on delivery works right now"),
+  validate,
+  createOrder
+);
 
 /**
  * @swagger

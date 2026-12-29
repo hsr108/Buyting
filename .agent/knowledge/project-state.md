@@ -21,8 +21,8 @@ An online shop project being moved from a MERN demo to PostgreSQL + Redis + Mong
 | 0 | One repo, clean-up, Node 24 | Done |
 | 1 | Docker Compose | Done |
 | 2 | PostgreSQL schema, move simple parts | In progress |
-| 3 | Checkout that cannot oversell | Not started |
-| 4 | Test: 100 buyers, 10 units | Not started |
+| 3 | Checkout that cannot oversell | In progress: placing an order (cash on delivery) is done. Order list, cancel and admin orders are left |
+| 4 | Test: 100 buyers, 10 units | Done in `tests/many-buyers.test.js`. The "before" number from a simple version is not measured |
 | 5 | Idempotency key | Not started |
 | 6 | Razorpay test mode | Not started |
 | 7 | Search and indexes | Not started |
@@ -39,10 +39,10 @@ Deploy is planned after Steps 0-6 and 8. Nothing is deployed now.
 | 2D | Sign-up, login, token refresh, logout, admin check | Done |
 | 2E | Profile and addresses | Done |
 | 2F | Categories and products (shop and admin), search | Done |
-| 2G | Cart, wishlist, reviews | Not started |
+| 2G | Cart, wishlist, reviews | Cart done. Wishlist and reviews come after the order parts |
 | 2H | Admin users, dashboard, activity logs | Not started |
 
-Since 2D, users have UUIDs. Cart, wishlist, reviews and orders answer 400 until they are moved too, because they still look for the user in MongoDB. Accounts, products and categories in MongoDB were not copied. The dashboard and the admin user list still read MongoDB (2H), and activity logs refuse UUIDs until then.
+Since 2D, users have UUIDs. Wishlist, reviews, the order list and order cancel do not work until they are moved too, because they still look for the user in MongoDB. Accounts, products and categories in MongoDB were not copied. The dashboard and the admin user list still read MongoDB (2H), and activity logs refuse UUIDs until then.
 
 ## Backend facts
 
@@ -51,6 +51,8 @@ Since 2D, users have UUIDs. Cart, wishlist, reviews and orders answer 400 until 
 - Filters and sorting use the price after discount (`finalPaise`), the same price the customer sees.
 - Routes use `isValidId` (UUID) once moved. `isValidObjectId` stays only for routes still on MongoDB.
 - Deleting a product archives it. A category with an archived product cannot be deleted.
+- Tests are in `buyting-backend/tests`. Run `node tests/run.js` (or `node tests/run.js cart`) from `buyting-backend`. They use their own API (port 8001) and an empty in-memory PostgreSQL (port 5434), never the real data. The API never imports the folder, so it can be deleted.
+- `src/db/placeOrder.js` is the only code that takes stock.
 - Waiting sign-ups and their codes stay in MongoDB (`OTP` model) until Step 8.
 
 - Start file: `src/index.js`. Routes are mounted in `src/app.js` under `/api/v1/{auth,admin,public,user,payment}`.
@@ -84,7 +86,6 @@ Since 2D, users have UUIDs. Cart, wishlist, reviews and orders answer 400 until 
 ## Known problems
 
 - Local `.env` has no Cloudinary values, so product image upload is not expected to work.
-- There is no admin account in the local database yet. Admin screens were tested only with sample data in a separate stack.
 - Blocking a user is not saved, because the admin user code still uses MongoDB (2H). Login already refuses users with `is_active = false`. Closing a user who has orders only changes their email.
 - The API allows only 100 requests per 15 minutes per IP address (`apiLimiter`). One shop page sends several, so a normal visitor can be blocked.
 - Saving a product in the admin portal also saves the stock number from the form, so it can undo a sale made while the form was open (Step 3).

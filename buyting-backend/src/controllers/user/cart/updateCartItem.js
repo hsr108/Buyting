@@ -12,7 +12,9 @@ export const updateCartItem = asyncHandler(async (req, res) => {
         [productId]
     );
     if (!product) throw new ApiError(404, "Product not found");
-    if (quantity > product.stock) throw new ApiError(400, `Only ${product.stock} available`);
+        if (quantity > product.stock) {
+        throw new ApiError(400, "Sorry, we don't have that many right now. Please choose a smaller quantity.");
+    }
 
     const { rowCount } = await pool.query(
         `UPDATE cart_items SET quantity = $3

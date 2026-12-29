@@ -17,7 +17,7 @@ import {
 import { createOrder } from "../controllers/user/order/createOrder.js";
 import { getUserOrders } from "../controllers/user/order/getUserOrders.js";
 import { getOrderById } from "../controllers/user/order/getOrderById.js";
-import { cancelOrder } from "../controllers/user/order.controller.js";
+import { cancelOrder } from "../controllers/user/order/cancelOrder.js";
 import { addAddress } from "../controllers/user/address/addAddress.js";
 import { getUserAddresses } from "../controllers/user/address/getUserAddresses.js";
 import { updateAddress } from "../controllers/user/address/updateAddress.js";
@@ -721,7 +721,7 @@ router.get("/orders/:id", isValidId("id"), validate, getOrderById);
  *         description: Order cancelled successfully
  */
 router.patch("/orders/:id/cancel", 
-  isValidObjectId("id"), 
+  isValidId("id"), 
   body("reason").optional().isLength({ max: 200 }),
   validate, 
   cancelOrder

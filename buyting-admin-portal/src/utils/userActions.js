@@ -26,7 +26,7 @@ export default function userActions(user, reload, leave) {
     },
     {
       title: 'Delete this user?',
-      text: `${user.name} will be deleted. If they have orders, the account is closed instead, so the orders stay.`,
+      text: `${user.name} cannot log in again. Their old orders and reviews stay.`,
       button: 'Delete user',
       color: 'error',
       request: () => api.delete(url),

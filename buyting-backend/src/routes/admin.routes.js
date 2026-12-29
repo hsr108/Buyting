@@ -20,13 +20,11 @@ import { getOrderById } from "../controllers/admin/order/getOrderById.js";
 import { updateOrderStatus } from "../controllers/admin/order/updateOrderStatus.js";
 import { deleteOrder } from "../controllers/admin/order/deleteOrder.js";
 
-import {
-    getAllUsers,
-    getUserById,
-    updateUserRole,
-    toggleUserActiveStatus,
-    deleteUser
-} from "../controllers/admin/user.controller.js";
+import { getAllUsers } from "../controllers/admin/user/getAllUsers.js";
+import { getUserById } from "../controllers/admin/user/getUserById.js";
+import { updateUserRole } from "../controllers/admin/user/updateUserRole.js";
+import { toggleUserActiveStatus } from "../controllers/admin/user/toggleUserActiveStatus.js";
+import { deleteUser } from "../controllers/admin/user/deleteUser.js";
 
 // Import dashboard controllers
 import {
@@ -41,7 +39,6 @@ import {
     categoryValidationRules, 
     orderStatusValidationRules,
     paginationRules,
-    isValidObjectId,
     isValidId,
     validate 
 } from "../middlewares/validator.middleware.js";
@@ -886,33 +883,10 @@ router.delete("/orders/:id", isValidId("id"), validate, deleteOrder);
  *           default: 10
  *         description: Number of items per page
  *       - in: query
- *         name: sort
- *         schema:
- *           type: string
- *           default: createdAt
- *         description: Field to sort by
- *       - in: query
- *         name: order
- *         schema:
- *           type: string
- *           enum: [asc, desc]
- *           default: desc
- *         description: Sort order
- *       - in: query
  *         name: search
  *         schema:
  *           type: string
  *         description: Search term for name or email
- *       - in: query
- *         name: role
- *         schema:
- *           $ref: '#/components/schemas/UserRole'
- *         description: Filter by user role
- *       - in: query
- *         name: isActive
- *         schema:
- *           type: boolean
- *         description: Filter by active status
  *     responses:
  *       200:
  *         description: List of users
@@ -950,7 +924,7 @@ router.get("/users", paginationRules, validate, getAllUsers);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.get("/users/:id", isValidObjectId("id"), validate, getUserById);
+router.get("/users/:id", isValidId("id"), validate, getUserById);
 
 /**
  * @swagger
@@ -979,7 +953,7 @@ router.get("/users/:id", isValidObjectId("id"), validate, getUserById);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.delete("/users/:id", isValidObjectId("id"), validate, deleteUser);
+router.delete("/users/:id", isValidId("id"), validate, deleteUser);
 
 /**
  * @swagger
@@ -1019,7 +993,7 @@ router.delete("/users/:id", isValidObjectId("id"), validate, deleteUser);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.patch("/users/:id/role", isValidObjectId("id"), body("role").isIn(["user", "admin"]), validate, updateUserRole);
+router.patch("/users/:id/role", isValidId("id"), body("role").isIn(["user", "admin"]), validate, updateUserRole);
 
 /**
  * @swagger
@@ -1048,7 +1022,7 @@ router.patch("/users/:id/role", isValidObjectId("id"), body("role").isIn(["user"
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.patch("/users/:id/toggle-active", isValidObjectId("id"), validate, toggleUserActiveStatus);
+router.patch("/users/:id/toggle-active", isValidId("id"), validate, toggleUserActiveStatus);
 
 // DASHBOARD ROUTES
 

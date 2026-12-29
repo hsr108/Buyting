@@ -4,14 +4,10 @@ import { getUserProfile } from "../controllers/user/profile/getUserProfile.js";
 import { updateUserProfile } from "../controllers/user/profile/updateUserProfile.js";
 import { changePassword } from "../controllers/user/profile/changePassword.js";
 import { deleteAccount } from "../controllers/user/profile/deleteAccount.js";
-import {
-  addToCart,
-  getCart,
-  updateCartItem,
-  removeFromCart,
-  clearCart,
-  getCartSummary
-} from "../controllers/user/cart.controller.js";
+import { getCart } from "../controllers/user/cart/getCart.js";
+import { addToCart } from "../controllers/user/cart/addToCart.js";
+import { updateCartItem } from "../controllers/user/cart/updateCartItem.js";
+import { removeFromCart } from "../controllers/user/cart/removeFromCart.js";
 import {
   addToWishlist,
   getWishlist,
@@ -411,7 +407,7 @@ router.get("/cart", getCart);
  *         description: Item added to cart successfully
  */
 router.post("/cart",
-  body("productId").isMongoId().withMessage("Invalid product ID"),
+  body("productId").isUUID().withMessage("Invalid product ID"),
   body("quantity").isInt({ min: 1, max: 99 }).withMessage("Quantity must be between 1 and 99"),
   validate,
   trackCartAdd,
@@ -449,7 +445,7 @@ router.post("/cart",
  *         description: Cart item updated successfully
  */
 router.patch("/cart/:productId",
-  isValidObjectId("productId"),
+  isValidId("productId"),
   body("quantity").isInt({ min: 1, max: 99 }),
   validate,
   updateCartItem
@@ -473,35 +469,7 @@ router.patch("/cart/:productId",
  *       200:
  *         description: Item removed from cart successfully
  */
-router.delete("/cart/:productId", isValidObjectId("productId"), validate, removeFromCart);
-
-/**
- * @swagger
- * /api/v1/user/cart:
- *   delete:
- *     summary: Clear entire cart
- *     tags: [User Cart]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Cart cleared successfully
- */
-router.delete("/cart", clearCart);
-
-/**
- * @swagger
- * /api/v1/user/cart/summary:
- *   get:
- *     summary: Get cart summary
- *     tags: [User Cart]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Cart summary retrieved successfully
- */
-router.get("/cart/summary", getCartSummary);
+router.delete("/cart/:productId", isValidId("productId"), validate, removeFromCart);
 
 // WISHLIST ROUTES
 /**

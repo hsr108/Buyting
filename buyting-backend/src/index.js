@@ -19,8 +19,9 @@ try {
     }
 }
 
-DBConnect()
-.then(() => pool.query("SELECT 1"))
+DBConnect(); // not awaited: the shop must open even when MongoDB is down
+
+pool.query("SELECT 1")
 .then(() => {
     console.log("✅ PostgreSQL connected");
     app.listen(port, () => {

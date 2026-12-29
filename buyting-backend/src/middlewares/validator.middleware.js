@@ -32,12 +32,6 @@ export const isValidId = (field) =>
         .isUUID()
         .withMessage(`Invalid ${field} ID format`);
 
-// MongoDB ids. Remove this when carts, reviews, orders and admin users have moved.
-export const isValidObjectId = (field) => 
-    param(field)
-        .isMongoId()
-        .withMessage(`Invalid ${field} ID format`);
-
 // Pagination validation
 export const paginationRules = [
     query("page")

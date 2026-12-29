@@ -16,9 +16,12 @@ import {
   validate
 } from "../middlewares/validator.middleware.js";
 import { query } from "express-validator";
+import { readUser } from "../middlewares/readUser.middleware.js";
 import { trackProductView, trackSearch } from "../middlewares/activity.middleware.js";
 
 const router = Router();
+
+router.use(readUser);
 
 /**
  * @swagger
@@ -231,7 +234,7 @@ const productSearchValidation = [
  *                 message:
  *                   type: string
  */
-router.get("/products", productSearchValidation, getAllProducts);
+router.get("/products", productSearchValidation, trackSearch, getAllProducts);
 
 /**
  * @swagger

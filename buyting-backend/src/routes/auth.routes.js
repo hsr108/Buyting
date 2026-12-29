@@ -7,6 +7,7 @@ import { googleAuth } from "../controllers/auth/googleAuth.js";
 import { logoutUser } from "../controllers/auth/logoutUser.js";
 import { refreshAccessToken } from "../controllers/auth/refreshAccessToken.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { requireMongo } from "../middlewares/requireMongo.middleware.js";
 
 // Import validation middleware
 import { userValidationRules, validate } from "../middlewares/validator.middleware.js";
@@ -266,7 +267,7 @@ const resendOTPValidation = [
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post("/register", registerValidation, registerUser);
+router.post("/register", registerValidation, requireMongo, registerUser);
 
 /**
  * @swagger
@@ -309,7 +310,7 @@ router.post("/register", registerValidation, registerUser);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post("/verify-email", verifyEmailValidation, verifyEmail);
+router.post("/verify-email", verifyEmailValidation, requireMongo, verifyEmail);
 
 /**
  * @swagger
@@ -348,7 +349,7 @@ router.post("/verify-email", verifyEmailValidation, verifyEmail);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post("/resend-otp", resendOTPValidation, resendOTP);
+router.post("/resend-otp", resendOTPValidation, requireMongo, resendOTP);
 
 /**
  * @swagger

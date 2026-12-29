@@ -22,14 +22,12 @@ const imageInteractionSchema = new mongoose.Schema({
 
 const userBehaviorSchema = new mongoose.Schema({
   userId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
+    type: String, // the UUID from PostgreSQL
     required: true,
     index: true
   },
   productId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Product",
+    type: String,
     index: true
   },
   sessionId: {
@@ -100,8 +98,7 @@ const userBehaviorSchema = new mongoose.Schema({
   
   // Context information
   source: {
-    type: String,
-    enum: ["direct", "search", "recommendation", "category", "cart", "wishlist", "homepage"],
+    type: String, // the page the visitor came from
     default: "direct"
   },
   pageType: String,
@@ -141,8 +138,8 @@ userBehaviorSchema.index({ productId: 1, timestamp: -1 });
 userBehaviorSchema.index({ userId: 1, interactionType: 1, timestamp: -1 });
 userBehaviorSchema.index({ searchQuery: "text" });
 
-// TTL index to automatically delete old behavior data (optional)
-userBehaviorSchema.index({ timestamp: 1 }, { expireAfterSeconds: 365 * 24 * 60 * 60 }); // 1 year
+// MongoDB deletes each log 1 year after it was saved.
+userBehaviorSchema.index({ createdAt: 1 }, { expireAfterSeconds: 365 * 24 * 60 * 60 });
 
 // Pre-save middleware to calculate engagement score
 userBehaviorSchema.pre('save', function(next) {
@@ -173,58 +170,6 @@ userBehaviorSchema.methods.calculateEngagementScore = function() {
   if (this.actions.addToWishlistClicked) score += 5;
   
   return Math.min(score, 100);
-};
-
-// Static method to get user preferences
-userBehaviorSchema.statics.getUserPreferences = async function(userId) {
-  const pipeline = [
-    { $match: { userId: new mongoose.Types.ObjectId(userId) } },
-    {
-      $lookup: {
-        from: "products",
-        localField: "productId",
-        foreignField: "_id",
-        as: "product"
-      }
-    },
-    { $unwind: { path: "$product", preserveNullAndEmptyArrays: true } },
-    {
-      $group: {
-        _id: {
-          category: "$product.category",
-          priceRange: {
-            $switch: {
-              branches: [
-                { case: { $lt: ["$product.price", 1000] }, then: "budget" },
-                { case: { $lt: ["$product.price", 5000] }, then: "mid" },
-                { case: { $gte: ["$product.price", 5000] }, then: "premium" }
-              ],
-              default: "unknown"
-            }
-          }
-        },
-        engagementSum: { $sum: "$engagementScore" },
-        interactionCount: { $sum: 1 },
-        avgTimeSpent: { $avg: "$timeSpent" }
-      }
-    },
-    {
-      $project: {
-        category: "$_id.category",
-        priceRange: "$_id.priceRange",
-        score: {
-          $multiply: [
-            { $divide: ["$engagementSum", "$interactionCount"] },
-            { $log10: { $add: ["$interactionCount", 1] } }
-          ]
-        },
-        avgTimeSpent: 1
-      }
-    },
-    { $sort: { score: -1 } }
-  ];
-
-  return await this.aggregate(pipeline);
 };
 
 export const UserBehavior = mongoose.model("UserBehavior", userBehaviorSchema);

@@ -16,33 +16,11 @@ An online shop project being moved from a MERN demo to PostgreSQL + Redis + Mong
 
 ## Steps
 
-| Step | Topic | Status |
-|---|---|---|
-| 0 | One repo, clean-up, Node 24 | Done |
-| 1 | Docker Compose | Done |
-| 2 | PostgreSQL schema, move simple parts | In progress |
-| 3 | Checkout that cannot oversell | Done for cash on delivery: placing, list, cancel, admin orders. Left: saving a product in the admin portal can overwrite the stock |
-| 4 | Test: 100 buyers, 10 units | Done in `tests/many-buyers.test.js`. The "before" number from a simple version is not measured |
-| 5 | Idempotency key | Not started |
-| 6 | Razorpay test mode | Not started |
-| 7 | Search and indexes | Not started |
-| 8 | Redis cache and OTPs | Not started |
-| 9 | k6 load test | Not started |
+The list of steps, and what is done, is in [progress.md](progress.md). Update it there only.
 
 Deploy is planned after Steps 0-6 and 8. Nothing is deployed now.
 
-### Step 2 parts
-
-| Part | What moves | Status |
-|---|---|---|
-| 2A-2C | Tables, Node connection | Done |
-| 2D | Sign-up, login, token refresh, logout, admin check | Done |
-| 2E | Profile and addresses | Done |
-| 2F | Categories and products (shop and admin), search | Done |
-| 2G | Cart, wishlist, reviews | Cart done. Wishlist and reviews come after the order parts |
-| 2H | Admin users, dashboard, activity logs | Not started |
-
-Since 2D, users have UUIDs. Wishlist and reviews do not work until they are moved too, because they still look for the user in MongoDB. Accounts, products and categories in MongoDB were not copied. The dashboard and the admin user list still read MongoDB (2H), and activity logs refuse UUIDs until then.
+Since 2D, users have UUIDs. Reviews do not work until they are moved too, because they still look for the user in MongoDB. Accounts, products and categories in MongoDB were not copied. The dashboard and the admin user list still read MongoDB (2H), and activity logs refuse UUIDs until then.
 
 ## Backend facts
 

@@ -8,12 +8,9 @@ import { getCart } from "../controllers/user/cart/getCart.js";
 import { addToCart } from "../controllers/user/cart/addToCart.js";
 import { updateCartItem } from "../controllers/user/cart/updateCartItem.js";
 import { removeFromCart } from "../controllers/user/cart/removeFromCart.js";
-import {
-  addToWishlist,
-  getWishlist,
-  removeFromWishlist,
-  moveWishlistToCart
-} from "../controllers/user/wishlist.controller.js";
+import { getWishlist } from "../controllers/user/wishlist/getWishlist.js";
+import { addToWishlist } from "../controllers/user/wishlist/addToWishlist.js";
+import { removeFromWishlist } from "../controllers/user/wishlist/removeFromWishlist.js";
 import { createOrder } from "../controllers/user/order/createOrder.js";
 import { getUserOrders } from "../controllers/user/order/getUserOrders.js";
 import { getOrderById } from "../controllers/user/order/getOrderById.js";
@@ -477,22 +474,11 @@ router.delete("/cart/:productId", isValidId("productId"), validate, removeFromCa
  *     tags: [User Wishlist]
  *     security:
  *       - bearerAuth: []
- *     parameters:
- *       - in: query
- *         name: page
- *         schema:
- *           type: integer
- *           default: 1
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           default: 12
  *     responses:
  *       200:
  *         description: Wishlist retrieved successfully
  */
-router.get("/wishlist", paginationRules, validate, getWishlist);
+router.get("/wishlist", getWishlist);
 
 /**
  * @swagger
@@ -518,7 +504,7 @@ router.get("/wishlist", paginationRules, validate, getWishlist);
  *         description: Item added to wishlist successfully
  */
 router.post("/wishlist",
-  body("productId").isMongoId().withMessage("Invalid product ID"),
+  body("productId").isUUID().withMessage("Invalid product ID"),
   validate,
   trackWishlistAdd,
   addToWishlist
@@ -542,35 +528,7 @@ router.post("/wishlist",
  *       200:
  *         description: Item removed from wishlist successfully
  */
-router.delete("/wishlist/:productId", isValidObjectId("productId"), validate, removeFromWishlist);
-
-/**
- * @swagger
- * /api/v1/user/wishlist/move-to-cart:
- *   post:
- *     summary: Move item from wishlist to cart
- *     tags: [User Wishlist]
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - productId
- *             properties:
- *               productId:
- *                 type: string
- *               quantity:
- *                 type: number
- *                 default: 1
- *     responses:
- *       200:
- *         description: Item moved to cart successfully
- */
-router.post("/wishlist/move-to-cart", moveWishlistToCart);
+router.delete("/wishlist/:productId", isValidId("productId"), validate, removeFromWishlist);
 
 // ORDER ROUTES
 /**

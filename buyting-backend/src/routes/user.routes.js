@@ -36,7 +36,7 @@ import {
   paginationRules,
   validate
 } from "../middlewares/validator.middleware.js";
-import { body, query } from "express-validator";
+import { body, header, query } from "express-validator";
 
 const router = Router();
 
@@ -539,6 +539,14 @@ router.get("/orders", paginationRules, validate, getUserOrders);
  *     tags: [User Orders]
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: header
+ *         name: Idempotency-Key
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: One key per checkout. The same key again returns the same order
  *     requestBody:
  *       required: true
  *       content:
@@ -600,6 +608,7 @@ router.get("/orders", paginationRules, validate, getUserOrders);
  *         description: Invalid request data or payment failed
  */
 router.post("/orders",
+  header("Idempotency-Key").isUUID().withMessage("Refresh the page and place the order again"),
   body("shippingAddressId").isUUID().withMessage("Choose a delivery address"),
   body("paymentMethod").equals("cash_on_delivery").withMessage("Only cash on delivery works right now"),
   validate,

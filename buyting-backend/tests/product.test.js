@@ -110,6 +110,30 @@ test("pictures are removed by their place in the list", async () => {
     assert.deepEqual((await getProduct(mug)).images.map(({ url }) => url), ["b"]);
 });
 
+test("a picture can be added by its web address", async () => {
+    const [first, second] = ["https://example.com/a.jpg", "https://example.com/b.jpg?w=500&h=500"];
+    const { data } = await send("POST", "", makeForm({ name: "Linked Mug", imageUrls: JSON.stringify([first]) }));
+    assert.deepEqual((await getProduct(data._id)).images.map(({ url }) => url), [first]);
+
+    await update({ imageUrls: JSON.stringify([second]) });
+    assert.deepEqual((await getProduct(mug)).images.map(({ url }) => url), ["b", second]);
+});
+
+for (const url of ["http://example.com/a.jpg", "javascript:alert(1)", "mug.jpg", "https://", 5]) {
+    test(`${url} is refused as a picture address`, async () => {
+        assert.equal((await update({ imageUrls: JSON.stringify([url]) })).status, 400);
+    });
+}
+
+test("the admin is told when a picture could not be uploaded", async () => {
+    const form = makeForm({ stockWas: "5" });
+    form.append("images", new Blob([Buffer.from("iVBORw0KGgo=", "base64")], { type: "image/png" }), "mug.png");
+    const { status, message, data } = await send("PUT", `/${mug}`, form); // the tests have no Cloudinary keys
+    assert.equal(status, 200);
+    assert.match(message, /1 of 1 pictures could not be uploaded/);
+    assert.equal(data.lostPictures, 1);
+});
+
 test("a deleted product leaves the shop but stays in the database", async () => {
     assert.equal((await send("DELETE", `/${mug}`)).status, 200);
     assert.equal((await call("GET", `/public/products/${mug}`)).status, 404);

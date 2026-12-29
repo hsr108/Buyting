@@ -3,6 +3,7 @@ import { ApiError } from "../../../utils/ApiError.js";
 import { ApiResponse } from "../../../utils/ApiResponse.js";
 import { asyncHandler } from "../../../utils/asyncHandler.js";
 import { deleteFromCloudinary } from "../../../utils/cloudinary.js";
+import { readImageUrls } from "../../../utils/readImageUrls.js";
 import { readJsonField } from "../../../utils/readJsonField.js";
 import { readProductBody } from "../../../utils/readProductBody.js";
 import { savedMessage } from "../../../utils/savedMessage.js";
@@ -11,6 +12,7 @@ import { uploadProductImages } from "../../../utils/uploadProductImages.js";
 export const updateProduct = asyncHandler(async (req, res) => {
     const values = readProductBody(req.body);
     const removed = readJsonField(req.body, "imagesToRemove", []); // positions, such as [0, 2]
+    const linked = readImageUrls(req.body);
 
     const { rows: [current] } = await pool.query("SELECT images FROM products WHERE id = $1", [req.params.id]);
     if (!current) throw new ApiError(404, "Product not found");
@@ -28,7 +30,7 @@ export const updateProduct = asyncHandler(async (req, res) => {
              features = $7, specifications = $8, customization_options = $9, images = $10, updated_at = now()
          WHERE id = $11 AND ($6::int = $12::int OR stock = $12::int)
          RETURNING id AS "_id", name`,
-        [...values, JSON.stringify([...kept, ...added]), req.params.id, req.body.stockWas]
+        [...values, JSON.stringify([...kept, ...added, ...linked]), req.params.id, req.body.stockWas]
     );
     if (!product) {
         await Promise.all(added.map(({ publicId }) => deleteFromCloudinary(publicId)));
@@ -39,7 +41,8 @@ export const updateProduct = asyncHandler(async (req, res) => {
     const dropped = current.images.filter((_, index) => removed.includes(index));
     await Promise.all(dropped.map(({ publicId }) => deleteFromCloudinary(publicId)));
 
+    const sent = req.files?.length ?? 0;
     return res.status(200).json(
-        new ApiResponse(200, product, savedMessage("Product updated", req.files?.length ?? 0, added.length))
+        new ApiResponse(200, { ...product, lostPictures: sent - added.length }, savedMessage("Product updated", sent, added.length))
     );
 });

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { before, test } from "node:test";
 import { addToBag } from "./helpers/addToBag.js";
 import { call } from "./helpers/call.js";
@@ -11,9 +12,10 @@ import { sql } from "./helpers/sql.js";
 let ann, bob, mug, key;
 const countOrders = async () => (await sql("SELECT count(*)::int AS total FROM orders"))[0].total;
 const countBag = async ({ token }) => (await call("GET", "/user/cart", { token })).data.summary.totalItems;
-const placeOrder = ({ token, addressId }, changes) =>
+const placeOrder = ({ token, addressId }, changes, key) =>
     call("POST", "/user/orders", {
         token,
+        key,
         body: { shippingAddressId: addressId, paymentMethod: "cash_on_delivery", ...changes }
     });
 
@@ -82,4 +84,46 @@ test("3 clicks at once make one order", async () => {
     assert.equal(results.filter(({ status }) => status === 201).length, 1);
     assert.equal(await getStock(mug), 4);
     assert.equal(await countOrders(), 2);
+});
+
+test("20 requests with the same key make one order, and all get it back", async () => {
+    await addToBag(ann.token, mug, 1);
+    const key = randomUUID();
+    const results = await Promise.all(Array.from({ length: 20 }, () => placeOrder(ann, {}, key)));
+    assert.deepEqual([...new Set(results.map(({ status }) => status))], [201]);
+    assert.equal(new Set(results.map(({ data }) => data.order._id)).size, 1);
+    assert.equal(results[0].data.order.total, 400);
+    assert.equal(results[19].data.order.total, 400);
+    assert.equal(await getStock(mug), 3);
+    assert.equal(await countOrders(), 3);
+
+    // The answer was lost and the customer already put something new in the bag. It stays there.
+    await addToBag(ann.token, mug, 1);
+    const again = await placeOrder(ann, {}, key);
+    assert.equal(again.data.order._id, results[0].data.order._id);
+    assert.equal(await countBag(ann), 1);
+    assert.equal(await countOrders(), 3);
+});
+
+test("a failed order does not use up its key", async () => {
+    const key = randomUUID();
+    await sql("UPDATE products SET stock = 0 WHERE id = $1", [mug]);
+    assert.equal((await placeOrder(ann, {}, key)).status, 409);
+    await sql("UPDATE products SET stock = 3 WHERE id = $1", [mug]);
+    assert.equal((await placeOrder(ann, {}, key)).status, 201);
+    assert.equal(await countOrders(), 4);
+});
+
+test("two customers with the same key get their own orders", async () => {
+    const key = randomUUID();
+    await addToBag(ann.token, mug, 1);
+    await addToBag(bob.token, mug, 1);
+    const [first, second] = [await placeOrder(ann, {}, key), await placeOrder(bob, {}, key)];
+    assert.equal(second.status, 201);
+    assert.notEqual(first.data.order._id, second.data.order._id);
+});
+
+test("an order without a good key is refused", async () => {
+    assert.equal((await placeOrder(ann, {}, "")).status, 400);
+    assert.equal((await placeOrder(ann, {}, "abc")).status, 400);
 });

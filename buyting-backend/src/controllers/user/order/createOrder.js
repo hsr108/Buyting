@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { placeOrder } from "../../../db/placeOrder.js";
 import { pool } from "../../../db/postgres.js";
 import { ApiError } from "../../../utils/ApiError.js";
@@ -22,7 +21,7 @@ export const createOrder = asyncHandler(async (req, res) => {
 
     const order = await placeOrder({
         userId: req.user._id,
-        key: randomUUID(), // Step 5: the shop will send this key
+        key: req.get("Idempotency-Key"), // the same key again returns the same order
         // A copy, so changing the address later does not change this order.
         address: { fullName: req.user.name, phone: req.user.phone, ...address },
         paymentMethod,

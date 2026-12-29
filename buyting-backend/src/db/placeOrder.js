@@ -5,15 +5,26 @@ import { withTransaction } from "./withTransaction.js";
 
 const newOrderNumber = () => `ORD${Date.now()}${randomBytes(3).toString("hex").toUpperCase()}`;
 
+const orderFields = `id AS "_id", order_number AS "orderNumber", status, (total_paise / 100.0)::float8 AS total`;
+
 // Saves the order, empties the bag and takes the stock. All of it happens, or none of it.
 export const placeOrder = ({ userId, key, address, paymentMethod, status }) =>
     withTransaction(async (client) => {
         const { rows: [order] } = await client.query(
             `INSERT INTO orders (user_id, idempotency_key, order_number, status, payment_method, shipping_address)
              VALUES ($1, $2, $3, $4, $5, $6)
+             ON CONFLICT (user_id, idempotency_key) DO NOTHING
              RETURNING id`,
             [userId, key, newOrderNumber(), status, paymentMethod, address]
         );
+        // The key was used before: the shop sent the same order again. Return the first one.
+        if (!order) {
+            const { rows: [first] } = await client.query(
+                `SELECT ${orderFields} FROM orders WHERE user_id = $1 AND idempotency_key = $2`,
+                [userId, key]
+            );
+            return first;
+        }
 
         // Empty the bag and read it in one step, so two clicks cannot buy the same bag twice.
         const { rows: items } = await client.query(
@@ -51,9 +62,7 @@ export const placeOrder = ({ userId, key, address, paymentMethod, status }) =>
         }
 
         const { rows: [saved] } = await client.query(
-            `UPDATE orders SET total_paise = $1 WHERE id = $2
-             RETURNING id AS "_id", order_number AS "orderNumber", status,
-                       (total_paise / 100.0)::float8 AS total`,
+            `UPDATE orders SET total_paise = $1 WHERE id = $2 RETURNING ${orderFields}`,
             [total, order.id]
         );
         return saved;

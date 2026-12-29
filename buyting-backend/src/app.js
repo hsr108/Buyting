@@ -83,7 +83,7 @@ app.use(cors({
     credentials: true,
     // Enhanced CORS security
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
     maxAge: 86400, // Cache preflight requests for 1 day
 }));
 

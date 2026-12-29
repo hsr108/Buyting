@@ -322,6 +322,9 @@ router.use(verifyJWT, verifyAdmin);
  *               customizationOptions:
  *                 type: string
  *                 description: JSON array of customization options
+ *               imageUrls:
+ *                 type: string
+ *                 description: JSON array of picture addresses that start with https://
  *               images:
  *                 type: array
  *                 items:
@@ -492,6 +495,9 @@ router.get(
  *               imagesToRemove:
  *                 type: string
  *                 description: JSON array of image indices to remove
+ *               imageUrls:
+ *                 type: string
+ *                 description: JSON array of picture addresses that start with https://
  *               images:
  *                 type: array
  *                 items:

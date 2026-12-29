@@ -21,8 +21,8 @@ export default function ProductPage() {
   if (error) return <ErrorState message={error} onRetry={reload} />;
 
   const leave = () => navigate('/products');
-  const finish = ({ message }) => {
-    showToast(message);
+  const finish = ({ message, data }) => {
+    showToast(message, data.lostPictures ? 'bad' : 'good');
     leave();
   };
   const askToDelete = () =>

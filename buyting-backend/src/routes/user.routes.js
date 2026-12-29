@@ -1,13 +1,9 @@
 import { Router } from "express";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
-import {
-  getUserProfile,
-  updateUserProfile,
-  changePassword,
-  uploadAvatar,
-  deleteAccount,
-  getUserDashboard
-} from "../controllers/user/profile.controller.js";
+import { getUserProfile } from "../controllers/user/profile/getUserProfile.js";
+import { updateUserProfile } from "../controllers/user/profile/updateUserProfile.js";
+import { changePassword } from "../controllers/user/profile/changePassword.js";
+import { deleteAccount } from "../controllers/user/profile/deleteAccount.js";
 import {
   addToCart,
   getCart,
@@ -29,13 +25,11 @@ import {
   cancelOrder,
   getOrderTracking
 } from "../controllers/user/order.controller.js";
-import {
-  addAddress,
-  getUserAddresses,
-  updateAddress,
-  deleteAddress,
-  setDefaultAddress
-} from "../controllers/user/address.controller.js";
+import { addAddress } from "../controllers/user/address/addAddress.js";
+import { getUserAddresses } from "../controllers/user/address/getUserAddresses.js";
+import { updateAddress } from "../controllers/user/address/updateAddress.js";
+import { deleteAddress } from "../controllers/user/address/deleteAddress.js";
+import { setDefaultAddress } from "../controllers/user/address/setDefaultAddress.js";
 import {
   createReview,
   getUserReviews,
@@ -58,12 +52,12 @@ import {
   trackPageTime
 } from "../middlewares/activity.middleware.js";
 import {
-  userValidationRules,
+  addressValidationRules,
+  isValidId,
   paginationRules,
   isValidObjectId,
   validate
 } from "../middlewares/validator.middleware.js";
-import { uploadToMemory } from "../middlewares/multer.middleware.js";
 import { body, query } from "express-validator";
 
 const router = Router();
@@ -334,44 +328,6 @@ router.patch("/change-password",
   validate,
   changePassword
 );
-
-/**
- * @swagger
- * /api/v1/user/avatar:
- *   post:
- *     summary: Upload user avatar
- *     tags: [User Profile]
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         multipart/form-data:
- *           schema:
- *             type: object
- *             properties:
- *               avatar:
- *                 type: string
- *                 format: binary
- *     responses:
- *       200:
- *         description: Avatar uploaded successfully
- */
-router.post("/avatar", uploadToMemory.single("avatar"), uploadAvatar);
-
-/**
- * @swagger
- * /api/v1/user/dashboard:
- *   get:
- *     summary: Get user dashboard data
- *     tags: [User Profile]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Dashboard data retrieved successfully
- */
-router.get("/dashboard", getUserDashboard);
 
 /**
  * @swagger
@@ -895,16 +851,7 @@ router.get("/addresses", getUserAddresses);
  *       201:
  *         description: Address added successfully
  */
-router.post("/addresses",
-  body("label").trim().notEmpty().withMessage("Address label is required"),
-  body("street").trim().notEmpty().withMessage("Street address is required"),
-  body("city").trim().notEmpty().withMessage("City is required"),
-  body("state").trim().notEmpty().withMessage("State is required"),
-  body("postalCode").matches(/^[0-9]{6}$/).withMessage("Valid postal code required"),
-  body("country").trim().notEmpty().withMessage("Country is required"),
-  validate,
-  addAddress
-);
+router.post("/addresses", addressValidationRules, validate, addAddress);
 
 /**
  * @swagger
@@ -930,7 +877,7 @@ router.post("/addresses",
  *       200:
  *         description: Address updated successfully
  */
-router.put("/addresses/:id", isValidObjectId("id"), validate, updateAddress);
+router.put("/addresses/:id", isValidId("id"), addressValidationRules, validate, updateAddress);
 
 /**
  * @swagger
@@ -950,7 +897,7 @@ router.put("/addresses/:id", isValidObjectId("id"), validate, updateAddress);
  *       200:
  *         description: Address deleted successfully
  */
-router.delete("/addresses/:id", isValidObjectId("id"), validate, deleteAddress);
+router.delete("/addresses/:id", isValidId("id"), validate, deleteAddress);
 
 /**
  * @swagger
@@ -970,7 +917,7 @@ router.delete("/addresses/:id", isValidObjectId("id"), validate, deleteAddress);
  *       200:
  *         description: Default address set successfully
  */
-router.patch("/addresses/:id/default", isValidObjectId("id"), validate, setDefaultAddress);
+router.patch("/addresses/:id/default", isValidId("id"), validate, setDefaultAddress);
 
 // REVIEW ROUTES
 /**

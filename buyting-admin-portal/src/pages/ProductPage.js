@@ -28,7 +28,7 @@ export default function ProductPage() {
   const askToDelete = () =>
     setAction({
       title: 'Delete this product?',
-      text: 'The product and its pictures will be gone for good.',
+      text: 'It will disappear from the shop and from this list. Old orders keep it.',
       button: 'Delete product',
       request: () => api.delete(`/admin/products/${id}`),
       onDone: leave,

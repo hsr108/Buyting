@@ -30,6 +30,6 @@ DBConnect()
     })
 })
 .catch((err) => {
-    console.log("❌ MongoDB connection failed ", err);
+    console.log("Database connection failed ", err);
     process.exit(1);
 })

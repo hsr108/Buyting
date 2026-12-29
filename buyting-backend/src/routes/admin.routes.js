@@ -4,21 +4,17 @@ import { verifyAdmin } from "../middlewares/admin.middleware.js";
 import { uploadProductImage, fileCleanupAfterResponse } from "../middlewares/multer.middleware.js";
 
 // Import controllers
-import {
-    createProduct,
-    getAllProducts,
-    getProductById,
-    updateProduct,
-    deleteProduct
-} from "../controllers/admin/product.controller.js";
+import { createProduct } from "../controllers/admin/product/createProduct.js";
+import { getAllProducts } from "../controllers/admin/product/getAllProducts.js";
+import { getProductById } from "../controllers/admin/product/getProductById.js";
+import { updateProduct } from "../controllers/admin/product/updateProduct.js";
+import { deleteProduct } from "../controllers/admin/product/deleteProduct.js";
 
-import {
-    createCategory,
-    getAllCategories,
-    getCategoryById,
-    updateCategory,
-    deleteCategory
-} from "../controllers/admin/category.controller.js";
+import { createCategory } from "../controllers/admin/category/createCategory.js";
+import { getAllCategories } from "../controllers/admin/category/getAllCategories.js";
+import { getCategoryById } from "../controllers/admin/category/getCategoryById.js";
+import { updateCategory } from "../controllers/admin/category/updateCategory.js";
+import { deleteCategory } from "../controllers/admin/category/deleteCategory.js";
 
 import {
     getAllOrders,
@@ -49,6 +45,7 @@ import {
     orderStatusValidationRules,
     paginationRules,
     isValidObjectId,
+    isValidId,
     validate 
 } from "../middlewares/validator.middleware.js";
 
@@ -465,7 +462,7 @@ router.get(
  */
 router.get(
     "/products/:id",
-    isValidObjectId("id"),
+    isValidId("id"),
     validate,
     getProductById
 );
@@ -539,9 +536,10 @@ router.get(
  */
 router.put(
     "/products/:id",
-    isValidObjectId("id"),
+    isValidId("id"),
     fileCleanupAfterResponse,
     uploadProductImage.array("images", 5), // Handle up to 5 image uploads
+    productValidationRules,
     validate,
     updateProduct
 );
@@ -575,7 +573,7 @@ router.put(
  */
 router.delete(
     "/products/:id",
-    isValidObjectId("id"),
+    isValidId("id"),
     validate,
     deleteProduct
 );
@@ -665,7 +663,7 @@ router.get("/categories", getAllCategories);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.get("/categories/:id", isValidObjectId("id"), validate, getCategoryById);
+router.get("/categories/:id", isValidId("id"), validate, getCategoryById);
 
 /**
  * @swagger
@@ -702,7 +700,7 @@ router.get("/categories/:id", isValidObjectId("id"), validate, getCategoryById);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.put("/categories/:id", isValidObjectId("id"), categoryValidationRules, validate, updateCategory);
+router.put("/categories/:id", isValidId("id"), categoryValidationRules, validate, updateCategory);
 
 /**
  * @swagger
@@ -731,7 +729,7 @@ router.put("/categories/:id", isValidObjectId("id"), categoryValidationRules, va
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.delete("/categories/:id", isValidObjectId("id"), validate, deleteCategory);
+router.delete("/categories/:id", isValidId("id"), validate, deleteCategory);
 
 // ORDER ROUTES
 /**

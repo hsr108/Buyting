@@ -37,16 +37,20 @@ Deploy is planned after Steps 0-6 and 8. Nothing is deployed now.
 |---|---|---|
 | 2A-2C | Tables, Node connection | Done |
 | 2D | Sign-up, login, token refresh, logout, admin check | Done |
-| 2E | Profile and addresses | Not started |
-| 2F | Categories and products (shop and admin) | Not started |
+| 2E | Profile and addresses | Done |
+| 2F | Categories and products (shop and admin), search | Done |
 | 2G | Cart, wishlist, reviews | Not started |
 | 2H | Admin users, dashboard, activity logs | Not started |
 
-Since 2D, users have UUIDs. Profile, addresses, cart, wishlist and orders answer 400 until they are moved too, because they still look for the user in MongoDB. Accounts in MongoDB were not copied.
+Since 2D, users have UUIDs. Cart, wishlist, reviews and orders answer 400 until they are moved too, because they still look for the user in MongoDB. Accounts, products and categories in MongoDB were not copied. The dashboard and the admin user list still read MongoDB (2H), and activity logs refuse UUIDs until then.
 
 ## Backend facts
 
 - Auth: one file per action in `src/controllers/auth/`. Every login ends in `src/utils/startSession.js`. `src/db/userFields.js` is the only list of user columns sent to the apps.
+- One file per action in `src/controllers/{user/profile,user/address,public/*,admin/product,admin/category}/`. Shared SQL is in `src/db/`: `findProducts.js` is the only product list query, `productFields.js` and `categoryFields.js` shape the JSON, `withTransaction.js` is for multi-step writes.
+- Filters and sorting use the price after discount (`finalPaise`), the same price the customer sees.
+- Routes use `isValidId` (UUID) once moved. `isValidObjectId` stays only for routes still on MongoDB.
+- Deleting a product archives it. A category with an archived product cannot be deleted.
 - Waiting sign-ups and their codes stay in MongoDB (`OTP` model) until Step 8.
 
 - Start file: `src/index.js`. Routes are mounted in `src/app.js` under `/api/v1/{auth,admin,public,user,payment}`.
@@ -81,14 +85,15 @@ Since 2D, users have UUIDs. Profile, addresses, cart, wishlist and orders answer
 
 - Local `.env` has no Cloudinary values, so product image upload is not expected to work.
 - There is no admin account in the local database yet. Admin screens were tested only with sample data in a separate stack.
-- Changing, deleting or setting a default address does nothing: the API answers "to be implemented" (Step 2).
 - Blocking a user is not saved, because the admin user code still uses MongoDB (2H). Login already refuses users with `is_active = false`. Closing a user who has orders only changes their email.
+- The API allows only 100 requests per 15 minutes per IP address (`apiLimiter`). One shop page sends several, so a normal visitor can be blocked.
+- Saving a product in the admin portal also saves the stock number from the form, so it can undo a sale made while the form was open (Step 3).
+- Nothing increases `view_count`, so "Most viewed" does not sort by real views.
 - The admin order API has no search, so the page has only a status filter.
 - Backend controllers are still long files with many functions. Split each one when its step rewrites it.
 - Older bugs found by reading the code, with the step that fixes each:
-  - Step 2: discount is not saved (so the admin form has no discount field)
   - Step 3: Razorpay is called inside the database transaction
   - Step 5: the server does not stop a repeated order request
   - Step 6: the shop never opens Razorpay, payment is not matched to its order, webhook signature is not checked, failed payments do not return stock
-  - Step 7: search text goes straight into a regex
+  - Step 7: search uses plain text matching (`strpos`), with no index and no ranking
   - Step 8: OTPs are stored as plain text

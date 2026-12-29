@@ -26,7 +26,13 @@ export const userValidationRules = {
         .withMessage("Please enter a valid 10-digit phone number")
 };
 
-// MongoDB ObjectId validation
+// Ids of everything that lives in PostgreSQL
+export const isValidId = (field) =>
+    param(field)
+        .isUUID()
+        .withMessage(`Invalid ${field} ID format`);
+
+// MongoDB ids. Remove this when carts, reviews, orders and admin users have moved.
 export const isValidObjectId = (field) => 
     param(field)
         .isMongoId()
@@ -68,13 +74,13 @@ export const productValidationRules = [
         .withMessage("Stock must be a non-negative integer"),
         
     body("category")
-        .isMongoId()
+        .isUUID()
         .withMessage("Invalid category ID format"),
         
     body("discountPercentage")
         .optional()
-        .isFloat({ min: 0, max: 100 })
-        .withMessage("Discount percentage must be between 0 and 100")
+        .isInt({ min: 0, max: 100 })
+        .withMessage("Discount must be a whole number between 0 and 100")
 ];
 
 // Category validation rules
@@ -87,18 +93,20 @@ export const categoryValidationRules = [
         .withMessage("Category name must be between 2 and 50 characters"),
         
     body("parentCategory")
-        .optional()
-        .custom((value) => {
-            // Accept null, undefined, or empty string
-            if (value === null || value === undefined || value === '') {
-                return true;
-            }
-            // Otherwise validate it's a valid MongoDB ObjectId
-            if (!/^[0-9a-fA-F]{24}$/.test(value)) {
-                throw new Error("Invalid parent category ID format");
-            }
-            return true;
-        })
+        .optional({ values: "falsy" })
+        .isUUID()
+        .withMessage("Invalid parent category ID format")
+];
+
+// Address validation rules
+export const addressValidationRules = [
+    body("label").trim().notEmpty().withMessage("Address label is required"),
+    body("street").trim().notEmpty().withMessage("Street address is required"),
+    body("city").trim().notEmpty().withMessage("City is required"),
+    body("state").trim().notEmpty().withMessage("State is required"),
+    body("postalCode").matches(/^[0-9]{6}$/).withMessage("Valid postal code required"),
+    body("country").trim().notEmpty().withMessage("Country is required"),
+    body("isDefault").default(false).isBoolean().withMessage("isDefault must be true or false").toBoolean()
 ];
 
 // Order status validation rules

@@ -50,8 +50,8 @@ const errorMiddleware = (err, req, res, next) => {
         logger.error("Duplicate Value", { ...errorInfo, detail: err.detail });
     }
 
-    // PostgreSQL: missing link, failed CHECK, or text that is not a valid id
-    else if (["23503", "23514", "22P02"].includes(err.code)) {
+    // PostgreSQL: missing link, failed CHECK, text that is not a valid id, or a number that is too big
+    else if (["23503", "23514", "22P02", "22003"].includes(err.code)) {
         statusCode = 400;
         message = "Invalid data";
         logger.error("Invalid Data", { ...errorInfo, detail: err.message });

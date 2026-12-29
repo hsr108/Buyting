@@ -31,10 +31,26 @@ An online shop project being moved from a MERN demo to PostgreSQL + Redis + Mong
 
 Deploy is planned after Steps 0-6 and 8. Nothing is deployed now.
 
+### Step 2 parts
+
+| Part | What moves | Status |
+|---|---|---|
+| 2A-2C | Tables, Node connection | Done |
+| 2D | Sign-up, login, token refresh, logout, admin check | Done |
+| 2E | Profile and addresses | Not started |
+| 2F | Categories and products (shop and admin) | Not started |
+| 2G | Cart, wishlist, reviews | Not started |
+| 2H | Admin users, dashboard, activity logs | Not started |
+
+Since 2D, users have UUIDs. Profile, addresses, cart, wishlist and orders answer 400 until they are moved too, because they still look for the user in MongoDB. Accounts in MongoDB were not copied.
+
 ## Backend facts
 
+- Auth: one file per action in `src/controllers/auth/`. Every login ends in `src/utils/startSession.js`. `src/db/userFields.js` is the only list of user columns sent to the apps.
+- Waiting sign-ups and their codes stay in MongoDB (`OTP` model) until Step 8.
+
 - Start file: `src/index.js`. Routes are mounted in `src/app.js` under `/api/v1/{auth,admin,public,user,payment}`.
-- Health check: `GET /api/health`. It only shows the API is running; it does not check any database.
+- Health check: `GET /api/health`. It counts products in PostgreSQL, so it returns 500 when PostgreSQL is down.
 - `src/utils/config.js` stops the app in development when a required variable is missing.
 - Values set by Docker Compose win over `.env`, because `dotenv` does not replace existing variables.
 - The API writes to `logs/` and `public/uploads/`, so its container user (`node`) must own `/app` and `/app/public`. Copying code with a plain `COPY . .` makes `public/` belong to root, and the API stops with `EACCES`. Use `COPY --chown=node:node . .`.
@@ -66,11 +82,11 @@ Deploy is planned after Steps 0-6 and 8. Nothing is deployed now.
 - Local `.env` has no Cloudinary values, so product image upload is not expected to work.
 - There is no admin account in the local database yet. Admin screens were tested only with sample data in a separate stack.
 - Changing, deleting or setting a default address does nothing: the API answers "to be implemented" (Step 2).
-- Blocking a user is not saved, because the user model has no `isActive` (Step 2). Closing a user who has orders only changes their email.
+- Blocking a user is not saved, because the admin user code still uses MongoDB (2H). Login already refuses users with `is_active = false`. Closing a user who has orders only changes their email.
 - The admin order API has no search, so the page has only a status filter.
 - Backend controllers are still long files with many functions. Split each one when its step rewrites it.
 - Older bugs found by reading the code, with the step that fixes each:
-  - Step 2: discount is not saved (so the admin form has no discount field), token refresh always fails
+  - Step 2: discount is not saved (so the admin form has no discount field)
   - Step 3: Razorpay is called inside the database transaction
   - Step 5: the server does not stop a repeated order request
   - Step 6: the shop never opens Razorpay, payment is not matched to its order, webhook signature is not checked, failed payments do not return stock

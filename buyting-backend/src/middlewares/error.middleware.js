@@ -42,6 +42,21 @@ const errorMiddleware = (err, req, res, next) => {
         message = `Duplicate value for ${Object.keys(err.keyValue).join(", ")}`;
         logger.error("Duplicate Key Error", { ...errorInfo, keyValue: err.keyValue });
     }
+
+        // PostgreSQL: a UNIQUE rule was broken
+    else if (err.code === "23505") {
+        statusCode = 409;
+        message = "This already exists";
+        logger.error("Duplicate Value", { ...errorInfo, detail: err.detail });
+    }
+
+    // PostgreSQL: missing link, failed CHECK, or text that is not a valid id
+    else if (["23503", "23514", "22P02"].includes(err.code)) {
+        statusCode = 400;
+        message = "Invalid data";
+        logger.error("Invalid Data", { ...errorInfo, detail: err.message });
+    }
+
     
     // JWT errors
     else if (err.name === "JsonWebTokenError") {

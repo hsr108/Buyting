@@ -7,7 +7,7 @@ export const userValidationRules = {
         .trim()
         .isEmail()
         .withMessage("Please enter a valid email address")
-        .normalizeEmail(),
+        .toLowerCase(),
     
     password: body("password")
         .isLength({ min: 8 })

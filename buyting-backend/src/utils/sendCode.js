@@ -6,7 +6,10 @@ export const sendCode = async (signUp) => {
     signUp.otp = generateOTP();
     await signUp.save();
 
-    if (await sendOTPEmail(signUp.email, signUp.otp, signUp.name)) return;
+    if (await sendOTPEmail(signUp.email, signUp.otp, signUp.name)) {
+        console.log("Code email accepted by the mail server");
+        return;
+    }
     if (process.env.NODE_ENV === "production") {
         throw new ApiError(500, "Failed to send verification email");
     }

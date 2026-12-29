@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import useBag from '../../context/useBag';
 import QuantityStepper from '../ui/QuantityStepper';
+import askToConfirm from '../../utils/askToConfirm';
 import finalPrice from '../../utils/finalPrice';
 import formatPrice from '../../utils/formatPrice';
 import productImage from '../../utils/productImage';
@@ -21,6 +22,15 @@ export default function CartItem({ item }) {
     if (!result.success) showToast(result.error, 'bad');
   };
 
+  const remove = async () => {
+    const isSure = await askToConfirm({
+      title: 'Remove from your bag?',
+      text: `${product.name} will be taken out of your bag.`,
+      button: 'Remove',
+    });
+    if (isSure) run(() => removeFromCart(product._id));
+  };
+
   return (
     <li className="flex gap-4 py-5">
       <img src={productImage(product)} alt="" className="size-24 flex-none rounded-2xl bg-canvas object-cover" />
@@ -35,7 +45,7 @@ export default function CartItem({ item }) {
         {product.stock < quantity && <p className="text-sm font-semibold text-bad">Only {product.stock} left. Lower the quantity to order.</p>}
         <div className="flex items-center justify-between gap-3">
           <QuantityStepper value={quantity} max={product.stock} disabled={saving} onChange={(next) => run(() => updateCartQty(product._id, next))} />
-          <button type="button" className="icon-btn text-bad hover:bg-bad/5" aria-label={`Remove ${product.name}`} disabled={saving} onClick={() => run(() => removeFromCart(product._id))}>
+          <button type="button" className="icon-btn text-bad hover:bg-bad/5" aria-label={`Remove ${product.name}`} disabled={saving} onClick={remove}>
             <Trash2 size={19} />
           </button>
         </div>

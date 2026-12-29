@@ -26,12 +26,9 @@ import { updateUserRole } from "../controllers/admin/user/updateUserRole.js";
 import { toggleUserActiveStatus } from "../controllers/admin/user/toggleUserActiveStatus.js";
 import { deleteUser } from "../controllers/admin/user/deleteUser.js";
 
-// Import dashboard controllers
-import {
-    getDashboardStats,
-    getOrderStats,
-    getRevenueChartData
-} from "../controllers/admin/dashboard.controller.js";
+import { getDashboardStats } from "../controllers/admin/dashboard/getDashboardStats.js";
+import { getOrderStats } from "../controllers/admin/dashboard/getOrderStats.js";
+import { getRevenueChartData } from "../controllers/admin/dashboard/getRevenueChartData.js";
 
 // Import validation middleware
 import { 
@@ -268,27 +265,9 @@ router.use(verifyJWT, verifyAdmin);
  *     DashboardStats:
  *       type: object
  *       properties:
- *         counts:
- *           type: object
- *           properties:
- *             products:
- *               type: number
- *               description: Total number of products
- *             orders:
- *               type: number
- *               description: Total number of orders
- *             users:
- *               type: number
- *               description: Total number of users
- *             categories:
- *               type: number
- *               description: Total number of categories
  *         revenue:
  *           type: object
  *           properties:
- *             totalRevenue:
- *               type: number
- *               description: Total revenue from all orders
  *             averageOrderValue:
  *               type: number
  *               description: Average order value

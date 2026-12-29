@@ -14,7 +14,7 @@ export default function KpiRow({ stats, orderStats, days }) {
       <KpiCard label="Orders to ship" value={toShip} note="Confirmed or processing" alert={toShip > 0} to="/orders" linkText="Open orders" />
       <KpiCard label="Orders not confirmed" value={unpaid} note="Payment is pending" alert={unpaid > 0} to="/orders?status=pending" linkText="Check them" />
       <KpiCard label="Order value, last 7 days" value={formatPrice(weekValue)} note={`${weekOrders} orders`} />
-      <KpiCard label="Average order" value={formatPrice(stats.revenue.averageOrderValue)} note="Processing, shipped and delivered" />
+      <KpiCard label="Average order" value={formatPrice(stats.revenue.averageOrderValue)} note="Without cancelled and refunded orders" />
     </Box>
   );
 }

@@ -1,7 +1,6 @@
-// The shop sets "confirmed" for cash orders. The admin API does not accept it as a new status.
 const orderStatuses = [
   { value: 'pending', label: 'Pending', color: 'warning' },
-  { value: 'confirmed', label: 'Confirmed', color: 'info', readOnly: true },
+  { value: 'confirmed', label: 'Confirmed', color: 'info'},
   { value: 'processing', label: 'Processing', color: 'info' },
   { value: 'shipped', label: 'Shipped', color: 'primary' },
   { value: 'delivered', label: 'Delivered', color: 'success' },

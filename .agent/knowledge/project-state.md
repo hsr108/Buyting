@@ -21,7 +21,7 @@ An online shop project being moved from a MERN demo to PostgreSQL + Redis + Mong
 | 0 | One repo, clean-up, Node 24 | Done |
 | 1 | Docker Compose | Done |
 | 2 | PostgreSQL schema, move simple parts | In progress |
-| 3 | Checkout that cannot oversell | In progress: placing an order (cash on delivery) the order list and cancelling are done. Admin orders are left |
+| 3 | Checkout that cannot oversell | Done for cash on delivery: placing, list, cancel, admin orders. Left: saving a product in the admin portal can overwrite the stock |
 | 4 | Test: 100 buyers, 10 units | Done in `tests/many-buyers.test.js`. The "before" number from a simple version is not measured |
 | 5 | Idempotency key | Not started |
 | 6 | Razorpay test mode | Not started |
@@ -42,7 +42,7 @@ Deploy is planned after Steps 0-6 and 8. Nothing is deployed now.
 | 2G | Cart, wishlist, reviews | Cart done. Wishlist and reviews come after the order parts |
 | 2H | Admin users, dashboard, activity logs | Not started |
 
-Since 2D, users have UUIDs. Wishlist, reviews and admin orders do not work until they are moved too, because they still look for the user in MongoDB. Accounts, products and categories in MongoDB were not copied. The dashboard and the admin user list still read MongoDB (2H), and activity logs refuse UUIDs until then.
+Since 2D, users have UUIDs. Wishlist and reviews do not work until they are moved too, because they still look for the user in MongoDB. Accounts, products and categories in MongoDB were not copied. The dashboard and the admin user list still read MongoDB (2H), and activity logs refuse UUIDs until then.
 
 ## Backend facts
 
@@ -50,6 +50,7 @@ Since 2D, users have UUIDs. Wishlist, reviews and admin orders do not work until
 - One file per action in `src/controllers/{user/profile,user/address,public/*,admin/product,admin/category}/`. Shared SQL is in `src/db/`: `findProducts.js` is the only product list query, `productFields.js` and `categoryFields.js` shape the JSON, `withTransaction.js` is for multi-step writes.
 - Filters and sorting use the price after discount (`finalPaise`), the same price the customer sees.
 - Routes use `isValidId` (UUID) once moved. `isValidObjectId` stays only for routes still on MongoDB.
+- `src/constants/nextOrderStatuses.js` decides how an order can move. The API sends it to the admin page as `nextStatuses`.
 - Deleting a product archives it. A category with an archived product cannot be deleted.
 - Tests are in `buyting-backend/tests`. Run `node tests/run.js` (or `node tests/run.js cart`) from `buyting-backend`. They use their own API (port 8001) and an empty in-memory PostgreSQL (port 5434), never the real data. The API never imports the folder, so it can be deleted.
 - Adminer (database web page, local only) is at `localhost:8081`, server name `postgres`.

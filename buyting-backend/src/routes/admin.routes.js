@@ -15,13 +15,10 @@ import { getAllCategories } from "../controllers/admin/category/getAllCategories
 import { getCategoryById } from "../controllers/admin/category/getCategoryById.js";
 import { updateCategory } from "../controllers/admin/category/updateCategory.js";
 import { deleteCategory } from "../controllers/admin/category/deleteCategory.js";
-
-import {
-    getAllOrders,
-    getOrderById,
-    updateOrderStatus,
-    deleteOrder
-} from "../controllers/admin/order.controller.js";
+import { getAllOrders } from "../controllers/admin/order/getAllOrders.js";
+import { getOrderById } from "../controllers/admin/order/getOrderById.js";
+import { updateOrderStatus } from "../controllers/admin/order/updateOrderStatus.js";
+import { deleteOrder } from "../controllers/admin/order/deleteOrder.js";
 
 import {
     getAllUsers,
@@ -754,45 +751,10 @@ router.delete("/categories/:id", isValidId("id"), validate, deleteCategory);
  *           default: 10
  *         description: Number of items per page
  *       - in: query
- *         name: sort
- *         schema:
- *           type: string
- *           default: createdAt
- *         description: Field to sort by
- *       - in: query
- *         name: order
- *         schema:
- *           type: string
- *           enum: [asc, desc]
- *           default: desc
- *         description: Sort order
- *       - in: query
  *         name: status
  *         schema:
  *           $ref: '#/components/schemas/OrderStatus'
  *         description: Filter by order status
- *       - in: query
- *         name: startDate
- *         schema:
- *           type: string
- *           format: date
- *         description: Filter by start date (format YYYY-MM-DD)
- *       - in: query
- *         name: endDate
- *         schema:
- *           type: string
- *           format: date
- *         description: Filter by end date (format YYYY-MM-DD)
- *       - in: query
- *         name: minAmount
- *         schema:
- *           type: number
- *         description: Filter by minimum order amount
- *       - in: query
- *         name: maxAmount
- *         schema:
- *           type: number
- *         description: Filter by maximum order amount
  *     responses:
  *       200:
  *         description: List of orders
@@ -830,7 +792,7 @@ router.get("/orders", paginationRules, validate, getAllOrders);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.get("/orders/:id", isValidObjectId("id"), validate, getOrderById);
+router.get("/orders/:id", isValidId("id"), validate, getOrderById);
 
 /**
  * @swagger
@@ -858,10 +820,6 @@ router.get("/orders/:id", isValidObjectId("id"), validate, getOrderById);
  *             properties:
  *               status:
  *                 $ref: '#/components/schemas/OrderStatus'
- *               notes:
- *                 type: string
- *               trackingNumber:
- *                 type: string
  *     responses:
  *       200:
  *         description: Order status updated successfully
@@ -874,7 +832,7 @@ router.get("/orders/:id", isValidObjectId("id"), validate, getOrderById);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.patch("/orders/:id/status", isValidObjectId("id"), orderStatusValidationRules, validate, updateOrderStatus);
+router.patch("/orders/:id/status", isValidId("id"), orderStatusValidationRules, validate, updateOrderStatus);
 
 /**
  * @swagger
@@ -903,7 +861,7 @@ router.patch("/orders/:id/status", isValidObjectId("id"), orderStatusValidationR
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.delete("/orders/:id", isValidObjectId("id"), validate, deleteOrder);
+router.delete("/orders/:id", isValidId("id"), validate, deleteOrder);
 
 // USER ROUTES
 /**

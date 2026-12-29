@@ -30,7 +30,7 @@ export default function OrderFacts({ order }) {
           rows={[
             ['Method', payment.method.replaceAll('_', ' ')],
             ['Status', payment.status],
-            ['Reference', payment.paymentId || payment.transactionId],
+            ['Reference', payment.paymentId],
           ]}
         />
       </Panel>

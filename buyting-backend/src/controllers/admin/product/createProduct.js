@@ -1,3 +1,4 @@
+import { forgetLists } from "../../../db/forgetLists.js";
 import { pool } from "../../../db/postgres.js";
 import { ApiResponse } from "../../../utils/ApiResponse.js";
 import { asyncHandler } from "../../../utils/asyncHandler.js";
@@ -19,6 +20,7 @@ export const createProduct = asyncHandler(async (req, res) => {
         [...values, JSON.stringify([...uploaded, ...linked])]
     );
     const sent = req.files?.length ?? 0;
+    await forgetLists();
     return res.status(201).json(
         new ApiResponse(201, { ...product, lostPictures: sent - uploaded.length }, savedMessage("Product created", sent, uploaded.length))
     );

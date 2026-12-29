@@ -1,4 +1,5 @@
 import { checkCategory } from "../../../db/checkCategory.js";
+import { forgetLists } from "../../../db/forgetLists.js";
 import { pool } from "../../../db/postgres.js";
 import { ApiError } from "../../../utils/ApiError.js";
 import { ApiResponse } from "../../../utils/ApiResponse.js";
@@ -18,5 +19,6 @@ export const updateCategory = asyncHandler(async (req, res) => {
     );
     if (!category) throw new ApiError(404, "Category not found");
 
+    await forgetLists();
     return res.status(200).json(new ApiResponse(200, category, "Category updated successfully"));
 });

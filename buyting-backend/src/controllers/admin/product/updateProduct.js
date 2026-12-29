@@ -1,3 +1,4 @@
+import { forgetLists } from "../../../db/forgetLists.js";
 import { pool } from "../../../db/postgres.js";
 import { ApiError } from "../../../utils/ApiError.js";
 import { ApiResponse } from "../../../utils/ApiResponse.js";
@@ -42,6 +43,7 @@ export const updateProduct = asyncHandler(async (req, res) => {
     await Promise.all(dropped.map(({ publicId }) => deleteFromCloudinary(publicId)));
 
     const sent = req.files?.length ?? 0;
+    await forgetLists();
     return res.status(200).json(
         new ApiResponse(200, { ...product, lostPictures: sent - added.length }, savedMessage("Product updated", sent, added.length))
     );

@@ -2,6 +2,10 @@
 
 An online shop with a customer website, an admin portal and an API. It started as my MERN project. I rebuilt it so that orders, stock and payments stay correct when many people buy at the same time.
 
+**Live:** [Shop](https://buyting.onrender.com) · [Admin portal](https://buyting-admin.onrender.com) (admins only)
+
+It runs on free hosting, so the first visit can take about a minute. Payments are in test mode, so no real money moves.
+
 ## What it does
 
 - **Customers** search products, fill a bag, order with cash on delivery or online payment, cancel orders, and write reviews.
@@ -76,10 +80,29 @@ npm ci
 node tests/run.js
 ```
 
+## Load test
+
+[k6](https://k6.io) plays many visitors at once. I ran it 3 times on my laptop (Intel i5-1334U, 16 GB RAM), with the API, databases and k6 all on the same machine. These are not numbers from the live server.
+
+50 visitors open product lists for one minute without a break (10,000 made-up products):
+
+| | Requests per second | 95% of answers are faster than |
+|---|---|---|
+| Without Redis | 335–391 | 185–271 ms |
+| With Redis | 957–1,239 | 66–86 ms |
+
+100 buyers order at the same moment with 10 items left: 10 orders, 90 "sold out" answers and no errors, in all 3 runs.
+
+```bash
+cd buyting-backend
+npm ci
+node load/run.js
+```
+
 ## Folders
 
 | Folder | What is inside |
 |---|---|
-| [buyting-backend](buyting-backend) | API, database tables and tests |
+| [buyting-backend](buyting-backend) | API, database tables, tests and load tests |
 | [buyting-frontend](buyting-frontend) | Shop |
 | [buyting-admin-portal](buyting-admin-portal) | Admin portal |

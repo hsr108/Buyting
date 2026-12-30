@@ -36,7 +36,7 @@ services:
     # The tests send more than 100 requests, so the limit is raised here only.
     # Razorpay is replaced by the small server in helpers/fakeRazorpay.js.
     # The payment jobs wait one hour, because the tests start them with helpers/runPaymentJobs.js.
-    command: ["sh", "-c", "sed -i 's/max: 100,/max: 100000,/' src/middlewares/security.middleware.js && echo 'razorpay.api.rq.defaults.baseURL = \"http://host.docker.internal:8099\";' >> src/config/razorpay.js && sed -i 's/60_000/3600_000/' src/jobs/startPaymentJobs.js && exec node src/index.js"]
+    command: ["sh", "-c", "sed -i 's/max: [0-9]*,/max: 100000,/' src/middlewares/security.middleware.js && echo 'razorpay.api.rq.defaults.baseURL = \"http://host.docker.internal:8099\";' >> src/config/razorpay.js && sed -i 's/60_000/3600_000/' src/jobs/startPaymentJobs.js && exec node src/index.js"]
     environment:
       PORT: 8000
       NODE_ENV: development

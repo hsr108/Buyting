@@ -49,9 +49,6 @@ services:
       ACCESS_TOKEN_EXPIRY: 1d
       REFRESH_TOKEN_SECRET: test-only-refresh
       REFRESH_TOKEN_EXPIRY: 7d
-      EMAIL_SERVICE: none
-      EMAIL_USER: test@example.com
-      EMAIL_PASS: none
       GOOGLE_CLIENT_ID: none
       RAZORPAY_KEY_ID: test-only-id
       RAZORPAY_KEY_SECRET: test-only-secret

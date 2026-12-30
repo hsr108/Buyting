@@ -74,9 +74,8 @@ export const error = (message, data = {}) => {
     
     const logEntry = formatLogEntry("ERROR", message, logData);
     writeToLog(errorLogPath, logEntry);
-    if (process.env.NODE_ENV === "development") {
-        console.error(`ERROR: ${message}`, data);
-    }
+    // Always, because the host shows only the console and deletes our log files.
+    console.error(`ERROR: ${message}`, data);
 };
 
 /**

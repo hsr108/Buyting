@@ -42,6 +42,11 @@ for (const [text, expected] of [["RED MUG", "Red Mug"], ["100%", "blue 100% cup"
     });
 }
 
+test("part of a word is enough, and special signs are only text", async () => {
+    assert.deepEqual(await names({ search: "vas" }), ["Ann's (big) vase"]);
+    for (const search of ["_", "\\", "r%g"]) assert.deepEqual(await names({ search }), []);
+});
+
 test("SQL typed in the search box is only text", async () => {
     assert.deepEqual(await names({ search: "'; DROP TABLE products; --" }), []);
     assert.equal((await list({})).pagination.total, 15);

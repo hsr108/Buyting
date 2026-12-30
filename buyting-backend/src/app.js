@@ -1,6 +1,5 @@
 import express from "express";
 import cors from "cors";
-import cookieParser from "cookie-parser";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -98,7 +97,6 @@ app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 
 // Serve static files from public directory
 app.use(express.static(path.join(__dirname, "../public")));
-app.use(cookieParser());
 
 // Initialize Swagger - IMPORTANT: Initialize before routes
 const PORT = process.env.PORT || 8000;

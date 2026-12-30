@@ -6,7 +6,6 @@ The website where the shop owner manages products, categories, orders and users.
 npm ci
 npm start        # start
 npm run build    # production build
-npm test         # run the tests
 ```
 
 The API address comes from `REACT_APP_API_URL` (default `http://localhost:8000/api/v1`).

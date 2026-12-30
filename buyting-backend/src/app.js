@@ -56,6 +56,14 @@ const app = express();
 // Trust proxy for correct client IP detection behind proxies like Render
 app.set('trust proxy', 1);
 
+// On Render, several proxies stand in front of the API, so req.ip was a proxy and not the visitor.
+// This header has the visitor's address. Render's proxy always writes it, so a visitor cannot fake it.
+app.use((req, res, next) => {
+    const visitor = req.get("CF-Connecting-IP");
+    if (visitor) req.headers["x-forwarded-for"] = visitor;
+    next();
+});
+
 // Apply security middlewares first
 app.use(securityHeaders);
 

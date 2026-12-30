@@ -7,6 +7,7 @@ import { fileURLToPath } from "url";
 import { scheduleDailyCleanup } from "./utils/cleanupTempFiles.js";
 import userRoutes from "./routes/user.routes.js";
 import paymentRoutes from "./routes/payment.routes.js";
+import { handleWebhook } from "./controllers/payment/handleWebhook.js";
 import { pool } from "./db/postgres.js";
 import { asyncHandler } from "./utils/asyncHandler.js";
 
@@ -58,6 +59,10 @@ app.set('trust proxy', 1);
 
 // Apply security middlewares first
 app.use(securityHeaders);
+
+// Before the request limit and express.json(): Razorpay may call often, and its signature needs the raw text.
+app.post("/api/v1/payment/webhook", express.raw({ type: () => true, limit: "100kb" }), handleWebhook);
+
 app.use(xssProtection);
 app.use(parameterPollutionProtection);
 

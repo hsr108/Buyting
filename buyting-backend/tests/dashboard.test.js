@@ -30,11 +30,12 @@ test("an empty shop shows zero, not an error", async () => {
     assert.deepEqual((await get("revenue-chart")).data, []);
 });
 
-test("the chart has 7 Indian days, without cancelled and refunded orders", async () => {
+test("the chart has 7 Indian days, without unpaid, cancelled and refunded orders", async () => {
     await addOrder("A", "confirmed", 10050);
     await addOrder("B", "delivered", 20000);
     await addOrder("C", "cancelled", 90000);
     await addOrder("D", "refunded", 90000);
+    await addOrder("H", "pending", 90000, -6); // an online order that nobody paid
     await addOrder("E", "shipped", 5000, 0, -1); // one minute before midnight: yesterday
     await addOrder("F", "delivered", 7000, -6); // the first minute of the first day
     await addOrder("G", "delivered", 8000, -6, -1); // one minute too old
@@ -48,10 +49,10 @@ test("the chart has 7 Indian days, without cancelled and refunded orders", async
 test("orders are counted by status", async () => {
     const { data } = await get("orders-stats");
     assert.deepEqual(Object.fromEntries(data.map(({ status, count }) => [status, count])),
-        { confirmed: 1, delivered: 3, shipped: 1, cancelled: 1, refunded: 1 });
+        { confirmed: 1, delivered: 3, shipped: 1, cancelled: 1, refunded: 1, pending: 1 });
 });
 
-test("the average leaves out cancelled and refunded orders, and the newest orders come first", async () => {
+test("the average leaves out unpaid, cancelled and refunded orders, and the newest orders come first", async () => {
     const { data } = await get("stats");
     assert.equal(data.revenue.averageOrderValue, 100.1); // 500.50 rupees in 5 orders
     assert.equal(data.recentActivity.recentOrders.length, 5);

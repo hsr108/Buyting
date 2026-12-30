@@ -16,10 +16,10 @@ export const getUserById = asyncHandler(async (req, res) => {
         `SELECT ${addressFields} FROM addresses WHERE user_id = $1 ORDER BY is_default DESC, id`,
         [id]
     );
-    // Cancelled and refunded orders are not money spent.
+    // Unpaid, cancelled and refunded orders are not money spent.
     const { rows: [stats] } = await pool.query(
         `SELECT count(*)::int AS "orderCount",
-                (coalesce(sum(total_paise) FILTER (WHERE status NOT IN ('cancelled', 'refunded')), 0) / 100.0)::float8
+                (coalesce(sum(total_paise) FILTER (WHERE status NOT IN ('pending', 'cancelled', 'refunded')), 0) / 100.0)::float8
                     AS "totalSpent"
          FROM orders WHERE user_id = $1`,
         [id]

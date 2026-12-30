@@ -4,6 +4,7 @@ import ConfirmDialog from '../ui/ConfirmDialog';
 import Panel from '../ui/Panel';
 import orderStatuses from '../../constants/orderStatuses';
 import api from '../../services/api';
+import formatPrice from '../../utils/formatPrice';
 
 const STEPS = orderStatuses.slice(0, 5);
 
@@ -11,15 +12,17 @@ export default function OrderProgress({ order, onChanged }) {
   const [action, setAction] = useState(null);
   const step = STEPS.findIndex(({ value }) => value === order.status);
 
-  const askToChange = ({ target }) =>
+  const askToChange = ({ target }) => {
+    const sendsMoneyBack = order.paymentInfo.paymentId && ['cancelled', 'refunded'].includes(target.value);
     setAction({
       title: `Change this order to ${target.value}?`,
-      text: 'You cannot go back to the old status.',
+      text: `You cannot go back to the old status.${sendsMoneyBack ? ` The customer gets ${formatPrice(order.total)} back.` : ''}`,
       button: 'Change status',
       color: target.value === 'cancelled' ? 'error' : 'primary',
       request: () => api.patch(`/admin/orders/${order._id}/status`, { status: target.value }),
       onDone: onChanged,
     });
+  };
 
   // The API says which statuses can come next.
   const picker = (

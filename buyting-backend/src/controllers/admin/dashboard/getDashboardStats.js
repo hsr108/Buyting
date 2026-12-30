@@ -3,10 +3,10 @@ import { ApiResponse } from "../../../utils/ApiResponse.js";
 import { asyncHandler } from "../../../utils/asyncHandler.js";
 
 export const getDashboardStats = asyncHandler(async (req, res) => {
-    // Same rule as the chart: cancelled and refunded orders do not count.
+    // Same rule as the chart: unpaid, cancelled and refunded orders do not count.
     const { rows: [revenue] } = await pool.query(
         `SELECT (coalesce(round(avg(total_paise)), 0) / 100)::float8 AS "averageOrderValue"
-         FROM orders WHERE status NOT IN ('cancelled', 'refunded')`
+         FROM orders WHERE status NOT IN ('pending', 'cancelled', 'refunded')`
     );
     const { rows: recentOrders } = await pool.query(
         `SELECT o.id AS "_id", o.status, (o.total_paise / 100.0)::float8 AS total, o.created_at AS "createdAt",

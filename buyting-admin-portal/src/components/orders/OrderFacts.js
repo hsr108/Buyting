@@ -2,6 +2,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { Link, Stack } from '@mui/material';
 import DetailList from '../ui/DetailList';
 import Panel from '../ui/Panel';
+import paymentText from '../../utils/paymentText';
 
 export default function OrderFacts({ order }) {
   const { user, shippingAddress: address, paymentInfo: payment } = order;
@@ -29,7 +30,7 @@ export default function OrderFacts({ order }) {
         <DetailList
           rows={[
             ['Method', payment.method.replaceAll('_', ' ')],
-            ['Status', payment.status],
+            ['Status', paymentText(order)],
             ['Reference', payment.paymentId],
           ]}
         />

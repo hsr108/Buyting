@@ -610,7 +610,7 @@ router.get("/orders", paginationRules, validate, getUserOrders);
 router.post("/orders",
   header("Idempotency-Key").isUUID().withMessage("Refresh the page and place the order again"),
   body("shippingAddressId").isUUID().withMessage("Choose a delivery address"),
-  body("paymentMethod").equals("cash_on_delivery").withMessage("Only cash on delivery works right now"),
+  body("paymentMethod").isIn(["cash_on_delivery", "online"]).withMessage("Choose how to pay"),
   validate,
   createOrder
 );

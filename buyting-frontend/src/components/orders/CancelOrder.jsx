@@ -24,7 +24,7 @@ export default function CancelOrder({ orderId, onCancelled }) {
       setError(result.error);
       return;
     }
-    showToast('Your order is cancelled.');
+    showToast(result.message);
     onCancelled();
   };
 

@@ -6,6 +6,8 @@ import { OAuth2Client } from 'google-auth-library';
  * @returns {Promise<Object|null>} User info or null if verification fails
  */
 export const verifyGoogleIdToken = async (idToken) => {
+    // Without our id, the library would accept tokens made for any other website.
+    if (!process.env.GOOGLE_CLIENT_ID) return null;
     try {
         const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
         

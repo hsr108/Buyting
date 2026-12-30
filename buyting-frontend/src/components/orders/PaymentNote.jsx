@@ -10,8 +10,9 @@ export default function PaymentNote({ order, onPaid }) {
   if (order.payment) {
     return (
       <div className="space-y-3">
-        <Notice tone="info">Not paid yet. We cancel the order if it is not paid within 15 minutes.</Notice>
-        <PayOnline order={order} payment={order.payment} onPaid={onPaid} />
+        <PayOnline order={order} payment={order.payment} onPaid={onPaid}>
+          <Notice tone="info">Not paid yet. We cancel the order if it is not paid within 15 minutes.</Notice>
+        </PayOnline>
       </div>
     );
   }

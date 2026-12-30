@@ -1,13 +1,18 @@
 import { Router } from "express";
-import { 
-    verifyPayment, 
-    handleRazorpayWebhook 
-} from "../controllers/payment.controller.js";
+import { body } from "express-validator";
+import { verifyPayment } from "../controllers/payment/verifyPayment.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { validate } from "../middlewares/validator.middleware.js";
 
 const router = Router();
 
-router.route("/verify").post(verifyJWT, verifyPayment);
-router.route("/webhook").post(handleRazorpayWebhook);
+// The webhook is in app.js, because it needs the raw text of the request.
+router.post("/verify",
+  verifyJWT,
+  body("orderId").isUUID().withMessage("Wrong order id"),
+  body(["paymentId", "signature"]).isString().notEmpty().withMessage("Payment details are missing"),
+  validate,
+  verifyPayment
+);
 
 export default router;

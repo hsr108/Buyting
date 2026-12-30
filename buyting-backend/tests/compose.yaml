@@ -21,21 +21,29 @@ services:
 
   mongo:
     image: mongo:8
+    ports:
+      - "127.0.0.1:27018:27017"
     tmpfs:
       - /data/db
       - /data/configdb
+
+  redis:
+    image: redis:8-alpine
 
   api:
     build: ..
     init: true
     # The tests send more than 100 requests, so the limit is raised here only.
-    command: ["sh", "-c", "sed -i 's/max: 100,/max: 100000,/' src/middlewares/security.middleware.js && exec node src/index.js"]
+    # Razorpay is replaced by the small server in helpers/fakeRazorpay.js.
+    # The payment jobs wait one hour, because the tests start them with helpers/runPaymentJobs.js.
+    command: ["sh", "-c", "sed -i 's/max: 100,/max: 100000,/' src/middlewares/security.middleware.js && echo 'razorpay.api.rq.defaults.baseURL = \"http://host.docker.internal:8099\";' >> src/config/razorpay.js && sed -i 's/60_000/3600_000/' src/jobs/startPaymentJobs.js && exec node src/index.js"]
     environment:
       PORT: 8000
       NODE_ENV: development
       CORS_ORIGIN: http://localhost:5173
       DATABASE_URL: postgres://buyting:buyting@postgres:5432/buyting_test
       MONGODB_URI: mongodb://mongo:27017/buyting_test
+      REDIS_HOST: redis
       # Not real secrets. They work only in this test copy.
       ACCESS_TOKEN_SECRET: test-only-access
       ACCESS_TOKEN_EXPIRY: 1d
@@ -45,6 +53,11 @@ services:
       EMAIL_USER: test@example.com
       EMAIL_PASS: none
       GOOGLE_CLIENT_ID: none
+      RAZORPAY_KEY_ID: test-only-id
+      RAZORPAY_KEY_SECRET: test-only-secret
+      RAZORPAY_WEBHOOK_SECRET: test-only-webhook
+    extra_hosts:
+      - host.docker.internal:host-gateway
     ports:
       - "127.0.0.1:8001:8000"
     healthcheck:
@@ -55,4 +68,6 @@ services:
       postgres:
         condition: service_healthy
       mongo:
+        condition: service_started
+      redis:
         condition: service_started

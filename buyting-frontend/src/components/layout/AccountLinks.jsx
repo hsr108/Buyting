@@ -1,18 +1,14 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Heart, LogOut, ShoppingBag, User } from 'lucide-react';
 import useAuth from '../../context/useAuth';
 import useBag from '../../context/useBag';
+import useLogout from '../../hooks/useLogout';
 
 export default function AccountLinks() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { cart } = useBag();
-  const navigate = useNavigate();
+  const leave = useLogout();
   const count = cart.summary.totalItems;
-
-  const leave = async () => {
-    await logout();
-    navigate('/');
-  };
 
   return (
     <div className="ml-auto flex items-center">

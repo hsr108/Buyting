@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Footer from './Footer';
 import Navbar from './Navbar';
+import ConfirmBox from '../ui/ConfirmBox';
 import Toaster from '../ui/Toaster';
 
 export default function Layout() {
@@ -22,6 +23,7 @@ export default function Layout() {
       </main>
       <Footer />
       <Toaster />
+      <ConfirmBox />
     </div>
   );
 }

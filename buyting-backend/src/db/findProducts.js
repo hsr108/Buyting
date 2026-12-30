@@ -20,7 +20,9 @@ export const findProducts = async ({
 
     const rules = [`p.status = ${add(status)}`];
     if (search) {
-        rules.push(`strpos(lower(concat_ws(' ', p.name, p.description, p.features)), lower(${add(search)})) > 0`);
+        // Written exactly like the index in db/03-indexes.sql, or PostgreSQL reads every product.
+        const text = search.replace(/[\\%_]/g, "\\$&"); // these three have a special meaning in ILIKE
+        rules.push(`(p.name || ' ' || p.description || ' ' || p.features::text) ILIKE ${add(`%${text}%`)}`);
     }
     if (category) rules.push(`p.category_id = ${add(category)}`);
     if (minPrice) rules.push(`${finalPaise} >= ${add(Math.round(minPrice * 100))}`);

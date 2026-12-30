@@ -6,6 +6,6 @@ export default async function attempt(request, fallback = 'Something went wrong.
     const { data } = await request();
     return { success: true, data: data?.data, message: data?.message };
   } catch (error) {
-    return { success: false, error: errorMessage(error, fallback) };
+    return { success: false, error: errorMessage(error, fallback), status: error.response?.status };
   }
 }

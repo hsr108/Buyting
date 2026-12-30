@@ -1,3 +1,4 @@
+import { once } from "node:events";
 import { UserActivity } from "../models/userActivity.model.js";
 import { UserBehavior } from "../models/userBehavior.model.js";
 import { UAParser } from "ua-parser-js";
@@ -33,7 +34,9 @@ export const trackSearch = asyncHandler(async (req, res, next) => {
     const userId = req.user?._id;
     const searchQuery = req.query.q || req.query.query || req.query.search;
     
-    if (!searchQuery) return;
+    // Page 2 of the same results is not a new search.
+    if (!searchQuery || Number(req.query.page) > 1) return;
+    await once(res, "close"); // now the controller has set resultCount
 
     const context = extractContextFromRequest(req);
 
@@ -59,11 +62,11 @@ export const trackSearch = asyncHandler(async (req, res, next) => {
 
     // Log activity with proper data structure
     await UserActivity.logActivity({
-      userId: userId, // Will be handled properly in the model
+      userId,
       activityType: "search",
       metadata: {
         searchQuery,
-        resultCount: res.locals.resultCount || 0,
+        resultCount: res.locals.resultCount,
         filters: {
           category: req.query.category,
           minPrice: req.query.minPrice,

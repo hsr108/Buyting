@@ -1,5 +1,5 @@
 import { nextOrderStatuses } from "../../../constants/nextOrderStatuses.js";
-import { returnStock } from "../../../db/returnStock.js";
+import { releaseOrder } from "../../../db/releaseOrder.js";
 import { withTransaction } from "../../../db/withTransaction.js";
 import { ApiError } from "../../../utils/ApiError.js";
 import { ApiResponse } from "../../../utils/ApiResponse.js";
@@ -17,21 +17,23 @@ export const updateOrderStatus = asyncHandler(async (req, res) => {
             throw new ApiError(400, `An order that is ${order.status} cannot be changed to ${status}.`);
         }
 
+        if (status === "cancelled") {
+            await releaseOrder(client, id, "Cancelled by the shop");
+            return;
+        }
         await client.query("UPDATE orders SET status = $2, updated_at = now() WHERE id = $1", [id, status]);
 
-        if (status === "cancelled") {
-            await client.query(
-                "UPDATE orders SET cancelled_at = now(), cancellation_reason = 'Cancelled by the shop' WHERE id = $1",
-                [id]
-            );
-            await returnStock(client, id);
-        }
         // Cash is paid when the order arrives.
         if (status === "delivered") {
             await client.query("UPDATE orders SET payment_status = 'completed' WHERE id = $1", [id]);
         }
         if (status === "refunded") {
-            await client.query("UPDATE orders SET payment_status = 'refunded' WHERE id = $1", [id]);
+            // An online payment goes back through Razorpay (jobs/refundPayments.js). Cash is given back by hand.
+            await client.query(
+                `UPDATE orders SET payment_status = CASE WHEN gateway_payment_id IS NULL THEN 'refunded' ELSE 'refund_due' END
+                 WHERE id = $1`,
+                [id]
+            );
         }
     });
 

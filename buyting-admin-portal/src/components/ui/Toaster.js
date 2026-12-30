@@ -12,7 +12,7 @@ export default function Toaster() {
 
   if (!toast) return null;
   return (
-    <Snackbar open autoHideDuration={4000} onClose={(event, reason) => reason !== 'clickaway' && setToast(null)}>
+    <Snackbar open autoHideDuration={toast.tone === 'bad' ? null : 4000} onClose={(event, reason) => reason !== 'clickaway' && setToast(null)}>
       <Alert variant="filled" severity={toast.tone === 'bad' ? 'error' : 'success'} onClose={() => setToast(null)}>
         {toast.message}
       </Alert>

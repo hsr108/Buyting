@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import api from '../../services/api';
+import askToConfirm from '../../utils/askToConfirm';
 import attempt from '../../utils/attempt';
 import showToast from '../../utils/showToast';
 import Field from '../ui/Field';
@@ -12,12 +13,18 @@ export default function CancelOrder({ orderId, onCancelled }) {
 
   const submit = async (event) => {
     event.preventDefault();
+    const isSure = await askToConfirm({
+      title: 'Cancel this order?',
+      text: 'This cannot be undone. To get these products, you would have to order again.',
+      button: 'Yes, cancel it',
+    });
+    if (!isSure) return;
     const result = await attempt(() => api.patch(`/user/orders/${orderId}/cancel`, { reason }));
     if (!result.success) {
       setError(result.error);
       return;
     }
-    showToast('Your order is cancelled.');
+    showToast(result.message);
     onCancelled();
   };
 

@@ -20,20 +20,15 @@ import { getOrderById } from "../controllers/admin/order/getOrderById.js";
 import { updateOrderStatus } from "../controllers/admin/order/updateOrderStatus.js";
 import { deleteOrder } from "../controllers/admin/order/deleteOrder.js";
 
-import {
-    getAllUsers,
-    getUserById,
-    updateUserRole,
-    toggleUserActiveStatus,
-    deleteUser
-} from "../controllers/admin/user.controller.js";
+import { getAllUsers } from "../controllers/admin/user/getAllUsers.js";
+import { getUserById } from "../controllers/admin/user/getUserById.js";
+import { updateUserRole } from "../controllers/admin/user/updateUserRole.js";
+import { toggleUserActiveStatus } from "../controllers/admin/user/toggleUserActiveStatus.js";
+import { deleteUser } from "../controllers/admin/user/deleteUser.js";
 
-// Import dashboard controllers
-import {
-    getDashboardStats,
-    getOrderStats,
-    getRevenueChartData
-} from "../controllers/admin/dashboard.controller.js";
+import { getDashboardStats } from "../controllers/admin/dashboard/getDashboardStats.js";
+import { getOrderStats } from "../controllers/admin/dashboard/getOrderStats.js";
+import { getRevenueChartData } from "../controllers/admin/dashboard/getRevenueChartData.js";
 
 // Import validation middleware
 import { 
@@ -41,7 +36,6 @@ import {
     categoryValidationRules, 
     orderStatusValidationRules,
     paginationRules,
-    isValidObjectId,
     isValidId,
     validate 
 } from "../middlewares/validator.middleware.js";
@@ -271,27 +265,9 @@ router.use(verifyJWT, verifyAdmin);
  *     DashboardStats:
  *       type: object
  *       properties:
- *         counts:
- *           type: object
- *           properties:
- *             products:
- *               type: number
- *               description: Total number of products
- *             orders:
- *               type: number
- *               description: Total number of orders
- *             users:
- *               type: number
- *               description: Total number of users
- *             categories:
- *               type: number
- *               description: Total number of categories
  *         revenue:
  *           type: object
  *           properties:
- *             totalRevenue:
- *               type: number
- *               description: Total revenue from all orders
  *             averageOrderValue:
  *               type: number
  *               description: Average order value
@@ -346,6 +322,9 @@ router.use(verifyJWT, verifyAdmin);
  *               customizationOptions:
  *                 type: string
  *                 description: JSON array of customization options
+ *               imageUrls:
+ *                 type: string
+ *                 description: JSON array of picture addresses that start with https://
  *               images:
  *                 type: array
  *                 items:
@@ -495,6 +474,9 @@ router.get(
  *                 type: number
  *               stock:
  *                 type: number
+ *               stockWas:
+ *                 type: number
+ *                 description: The stock when the form was opened
  *               category:
  *                 type: string
  *               features:
@@ -513,6 +495,9 @@ router.get(
  *               imagesToRemove:
  *                 type: string
  *                 description: JSON array of image indices to remove
+ *               imageUrls:
+ *                 type: string
+ *                 description: JSON array of picture addresses that start with https://
  *               images:
  *                 type: array
  *                 items:
@@ -530,6 +515,8 @@ router.get(
  *         description: Forbidden - Admin access required
  *       404:
  *         description: Product not found
+ *       409:
+ *         description: The admin changed the stock, but it also changed while the form was open
  */
 router.put(
     "/products/:id",
@@ -537,6 +524,7 @@ router.put(
     fileCleanupAfterResponse,
     uploadProductImage.array("images", 5), // Handle up to 5 image uploads
     productValidationRules,
+    body("stockWas").isInt({ min: 0 }).withMessage("Open the product again and save it once more"),
     validate,
     updateProduct
 );
@@ -886,33 +874,10 @@ router.delete("/orders/:id", isValidId("id"), validate, deleteOrder);
  *           default: 10
  *         description: Number of items per page
  *       - in: query
- *         name: sort
- *         schema:
- *           type: string
- *           default: createdAt
- *         description: Field to sort by
- *       - in: query
- *         name: order
- *         schema:
- *           type: string
- *           enum: [asc, desc]
- *           default: desc
- *         description: Sort order
- *       - in: query
  *         name: search
  *         schema:
  *           type: string
  *         description: Search term for name or email
- *       - in: query
- *         name: role
- *         schema:
- *           $ref: '#/components/schemas/UserRole'
- *         description: Filter by user role
- *       - in: query
- *         name: isActive
- *         schema:
- *           type: boolean
- *         description: Filter by active status
  *     responses:
  *       200:
  *         description: List of users
@@ -950,7 +915,7 @@ router.get("/users", paginationRules, validate, getAllUsers);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.get("/users/:id", isValidObjectId("id"), validate, getUserById);
+router.get("/users/:id", isValidId("id"), validate, getUserById);
 
 /**
  * @swagger
@@ -979,7 +944,7 @@ router.get("/users/:id", isValidObjectId("id"), validate, getUserById);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.delete("/users/:id", isValidObjectId("id"), validate, deleteUser);
+router.delete("/users/:id", isValidId("id"), validate, deleteUser);
 
 /**
  * @swagger
@@ -1019,7 +984,7 @@ router.delete("/users/:id", isValidObjectId("id"), validate, deleteUser);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.patch("/users/:id/role", isValidObjectId("id"), body("role").isIn(["user", "admin"]), validate, updateUserRole);
+router.patch("/users/:id/role", isValidId("id"), body("role").isIn(["user", "admin"]), validate, updateUserRole);
 
 /**
  * @swagger
@@ -1048,7 +1013,7 @@ router.patch("/users/:id/role", isValidObjectId("id"), body("role").isIn(["user"
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.patch("/users/:id/toggle-active", isValidObjectId("id"), validate, toggleUserActiveStatus);
+router.patch("/users/:id/toggle-active", isValidId("id"), validate, toggleUserActiveStatus);
 
 // DASHBOARD ROUTES
 

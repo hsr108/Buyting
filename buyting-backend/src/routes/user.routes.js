@@ -23,13 +23,6 @@ import { setDefaultAddress } from "../controllers/user/address/setDefaultAddress
 import { createReview } from "../controllers/user/review/createReview.js";
 import { getProductReviews } from "../controllers/user/review/getProductReviews.js";
 import {
-  getPersonalizedRecommendations,
-  getProductRecommendations,
-  getCategoryRecommendations,
-  getRecentlyViewed,
-  getTrendingProducts
-} from "../controllers/user/recommendation.controller.js";
-import {
   trackProductView,
   trackProductInteraction,
   trackCartAdd,
@@ -41,10 +34,9 @@ import {
   addressValidationRules,
   isValidId,
   paginationRules,
-  isValidObjectId,
   validate
 } from "../middlewares/validator.middleware.js";
-import { body, query } from "express-validator";
+import { body, header, query } from "express-validator";
 
 const router = Router();
 
@@ -188,19 +180,6 @@ router.use(verifyJWT);
  *         createdAt:
  *           type: string
  *           format: date-time
- *           
- *     Recommendation:
- *       type: object
- *       properties:
- *         product:
- *           $ref: '#/components/schemas/PublicProduct'
- *         score:
- *           type: number
- *         reason:
- *           type: string
- *         type:
- *           type: string
- *           enum: [collaborative, content, trending, recently_viewed]
  */
 
 /**
@@ -218,8 +197,8 @@ router.use(verifyJWT);
  *     description: Address management
  *   - name: User Reviews
  *     description: Product reviews
- *   - name: User Recommendations
- *     description: Personalized recommendations
+ *   - name: User Activity
+ *     description: Activity logs
  */
 
 // PROFILE ROUTES
@@ -560,6 +539,14 @@ router.get("/orders", paginationRules, validate, getUserOrders);
  *     tags: [User Orders]
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: header
+ *         name: Idempotency-Key
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: One key per checkout. The same key again returns the same order
  *     requestBody:
  *       required: true
  *       content:
@@ -621,8 +608,9 @@ router.get("/orders", paginationRules, validate, getUserOrders);
  *         description: Invalid request data or payment failed
  */
 router.post("/orders",
+  header("Idempotency-Key").isUUID().withMessage("Refresh the page and place the order again"),
   body("shippingAddressId").isUUID().withMessage("Choose a delivery address"),
-  body("paymentMethod").equals("cash_on_delivery").withMessage("Only cash on delivery works right now"),
+  body("paymentMethod").isIn(["cash_on_delivery", "online"]).withMessage("Choose how to pay"),
   validate,
   createOrder
 );
@@ -878,163 +866,15 @@ router.get("/reviews",
   getProductReviews
 );
 
-// RECOMMENDATION ROUTES
-/**
- * @swagger
- * /api/v1/user/recommendations:
- *   get:
- *     summary: Get personalized recommendations
- *     tags: [User Recommendations]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           default: 12
- *       - in: query
- *         name: type
- *         schema:
- *           type: string
- *           enum: [all, collaborative, content, trending]
- *           default: all
- *     responses:
- *       200:
- *         description: Recommendations retrieved successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                 data:
- *                   type: array
- *                   items:
- *                     $ref: '#/components/schemas/Recommendation'
- */
-router.get("/recommendations",
-  query("limit").optional().isInt({ min: 1, max: 50 }).withMessage("Limit must be between 1 and 50"),
-  query("type").optional().isIn(["all", "collaborative", "content", "trending"]),
-  validate,
-  getPersonalizedRecommendations
-);
-
-/**
- * @swagger
- * /api/v1/user/recommendations/product/{productId}:
- *   get:
- *     summary: Get product-based recommendations
- *     tags: [User Recommendations]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: productId
- *         required: true
- *         schema:
- *           type: string
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           default: 6
- *     responses:
- *       200:
- *         description: Product recommendations retrieved successfully
- */
-router.get("/recommendations/product/:productId",
-  isValidObjectId("productId"),
-  query("limit").optional().isInt({ min: 1, max: 20 }),
-  validate,
-  getProductRecommendations
-);
-
-/**
- * @swagger
- * /api/v1/user/recommendations/category/{categoryId}:
- *   get:
- *     summary: Get category-based recommendations
- *     tags: [User Recommendations]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: categoryId
- *         required: true
- *         schema:
- *           type: string
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           default: 12
- *     responses:
- *       200:
- *         description: Category recommendations retrieved successfully
- */
-router.get("/recommendations/category/:categoryId",
-  isValidObjectId("categoryId"),
-  validate,
-  getCategoryRecommendations
-);
-
-/**
- * @swagger
- * /api/v1/user/recommendations/trending:
- *   get:
- *     summary: Get trending products
- *     tags: [User Recommendations]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           default: 12
- *       - in: query
- *         name: category
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Trending products retrieved successfully
- */
-router.get("/recommendations/trending", getTrendingProducts);
-
-/**
- * @swagger
- * /api/v1/user/recently-viewed:
- *   get:
- *     summary: Get recently viewed products
- *     tags: [User Recommendations]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           default: 10
- *     responses:
- *       200:
- *         description: Recently viewed products retrieved successfully
- */
-router.get("/recently-viewed", 
-  query("limit").optional().isInt({ min: 1, max: 20 }),
-  validate,
-  getRecentlyViewed
-);
-
 // ACTIVITY TRACKING ROUTES
+// UNUSED: no page calls the two /track routes, and they save the log but answer 404.
+// Delete them before deploy if that is still true. See "Check before deploy" in the progress file.
 /**
  * @swagger
  * /api/v1/user/track/product-view/{productId}:
  *   post:
  *     summary: Track product view with detailed interaction data
- *     tags: [User Recommendations]
+ *     tags: [User Activity]
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -1082,7 +922,7 @@ router.get("/recently-viewed",
  *         description: Product interaction tracked successfully
  */
 router.post("/track/product-view/:productId",
-  isValidObjectId("productId"),
+  isValidId("productId"),
   body("timeSpent").isNumeric().withMessage("Time spent must be a number"),
   body("scrollDepth").optional().isFloat({ min: 0, max: 100 }),
   validate,
@@ -1094,7 +934,7 @@ router.post("/track/product-view/:productId",
  * /api/v1/user/track/page-time:
  *   post:
  *     summary: Track page engagement time
- *     tags: [User Recommendations]
+ *     tags: [User Activity]
  *     security:
  *       - bearerAuth: []
  *     requestBody:

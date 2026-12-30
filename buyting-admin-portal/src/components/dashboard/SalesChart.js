@@ -12,7 +12,7 @@ export default function SalesChart({ days }) {
   const summary = days.map(({ date, revenue }) => `${formatDay(date)}: ${compact.format(revenue)}`).join(', ');
 
   return (
-    <Panel title="Order value per day" note="Last 7 days, in rupees. Cancelled and refunded orders are left out.">
+    <Panel title="Order value per day" note="Last 7 days, in rupees. Unpaid, cancelled and refunded orders are left out.">
       <Box role="img" aria-label={summary} sx={{ height: 280 }}>
         <ResponsiveContainer>
           <BarChart data={days} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>

@@ -17,7 +17,7 @@ export default function PaymentPicker({ value, onChange }) {
         ))}
       </div>
       {value !== 'cash_on_delivery' && (
-        <Notice tone="info">Your order is saved with the payment marked as pending. We never ask for card details on this page.</Notice>
+        <Notice tone="info">You pay on the next screen, in Razorpay&apos;s window. Your card details never reach us.</Notice>
       )}
     </section>
   );

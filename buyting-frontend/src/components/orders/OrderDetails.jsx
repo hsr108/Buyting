@@ -1,5 +1,6 @@
 import CancelOrder from './CancelOrder';
 import OrderTimeline from './OrderTimeline';
+import PaymentNote from './PaymentNote';
 import Notice from '../ui/Notice';
 import Spinner from '../ui/Spinner';
 import useApi from '../../hooks/useApi';
@@ -41,6 +42,7 @@ export default function OrderDetails({ orderId, status, onChanged }) {
         </div>
         <OrderTimeline steps={order.timeline} />
       </div>
+      <PaymentNote order={order} onPaid={onChanged} />
       {order.canBeCancelled && <CancelOrder orderId={orderId} onCancelled={onChanged} />}
     </div>
   );

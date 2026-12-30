@@ -1,3 +1,4 @@
+import { forgetLists } from "../../../db/forgetLists.js";
 import { pool } from "../../../db/postgres.js";
 import { ApiError } from "../../../utils/ApiError.js";
 import { ApiResponse } from "../../../utils/ApiResponse.js";
@@ -11,5 +12,6 @@ export const deleteProduct = asyncHandler(async (req, res) => {
     );
     if (!rowCount) throw new ApiError(404, "Product not found");
 
+    await forgetLists();
     return res.status(200).json(new ApiResponse(200, {}, "Product deleted successfully"));
 });

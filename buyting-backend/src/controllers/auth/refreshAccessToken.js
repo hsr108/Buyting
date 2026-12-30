@@ -6,7 +6,7 @@ import { asyncHandler } from "../../utils/asyncHandler.js";
 import { startSession } from "../../utils/startSession.js";
 
 export const refreshAccessToken = asyncHandler(async (req, res) => {
-    const token = req.body.refreshToken || req.cookies?.refreshToken;
+    const token = req.body.refreshToken;
     if (!token) throw new ApiError(401, "Unauthorized request");
 
     const { _id } = jwt.verify(token, process.env.REFRESH_TOKEN_SECRET, { algorithms: ["HS256"] });

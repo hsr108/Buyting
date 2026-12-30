@@ -1,6 +1,5 @@
 import express from "express";
 import cors from "cors";
-import cookieParser from "cookie-parser";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -66,11 +65,6 @@ app.post("/api/v1/payment/webhook", express.raw({ type: () => true, limit: "100k
 app.use(xssProtection);
 app.use(parameterPollutionProtection);
 
-// Apply rate limiting - more restrictive for auth routes
-app.use("/api/v1/auth", authLimiter);
-// General rate limiting for all other routes
-app.use("/api", apiLimiter);
-
 // Parse CORS origins from environment
 const corsOrigins = process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map(o => o.trim()) : [];
 
@@ -92,13 +86,17 @@ app.use(cors({
     maxAge: 86400, // Cache preflight requests for 1 day
 }));
 
+// After cors(), so the shop can read the message when a customer is blocked.
+// /api/health has no limit, because the host checks it all the time.
+app.use("/api/v1/auth", authLimiter);
+app.use("/api/v1", apiLimiter);
+
 // Increase JSON body size limit slightly but still keep it restricted
 app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 
 // Serve static files from public directory
 app.use(express.static(path.join(__dirname, "../public")));
-app.use(cookieParser());
 
 // Initialize Swagger - IMPORTANT: Initialize before routes
 const PORT = process.env.PORT || 8000;

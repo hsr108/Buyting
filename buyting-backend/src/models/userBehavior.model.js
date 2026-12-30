@@ -142,11 +142,10 @@ userBehaviorSchema.index({ searchQuery: "text" });
 userBehaviorSchema.index({ createdAt: 1 }, { expireAfterSeconds: 365 * 24 * 60 * 60 });
 
 // Pre-save middleware to calculate engagement score
-userBehaviorSchema.pre('save', function(next) {
+userBehaviorSchema.pre('save', function() {
   if (this.interactionType === 'product_view' && this.timeSpent > 0) {
     this.engagementScore = this.calculateEngagementScore();
   }
-  next();
 });
 
 // Method to calculate engagement score

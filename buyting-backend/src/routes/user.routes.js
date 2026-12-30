@@ -24,11 +24,9 @@ import { createReview } from "../controllers/user/review/createReview.js";
 import { getProductReviews } from "../controllers/user/review/getProductReviews.js";
 import {
   trackProductView,
-  trackProductInteraction,
   trackCartAdd,
   trackWishlistAdd,
-  trackSearch,
-  trackPageTime
+  trackSearch
 } from "../middlewares/activity.middleware.js";
 import {
   addressValidationRules,
@@ -864,104 +862,6 @@ router.get("/reviews",
   paginationRules,
   validate,
   getProductReviews
-);
-
-// ACTIVITY TRACKING ROUTES
-// UNUSED: no page calls the two /track routes, and they save the log but answer 404.
-// Delete them before deploy if that is still true. See "Check before deploy" in the progress file.
-/**
- * @swagger
- * /api/v1/user/track/product-view/{productId}:
- *   post:
- *     summary: Track product view with detailed interaction data
- *     tags: [User Activity]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: productId
- *         required: true
- *         schema:
- *           type: string
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               timeSpent:
- *                 type: number
- *                 description: Time spent on product page in seconds
- *               scrollDepth:
- *                 type: number
- *                 description: Scroll depth percentage
- *               imageInteractions:
- *                 type: array
- *                 items:
- *                   type: object
- *                   properties:
- *                     imageIndex:
- *                       type: number
- *                     action:
- *                       type: string
- *                       enum: [view, zoom, hover]
- *                     duration:
- *                       type: number
- *               source:
- *                 type: string
- *                 description: How user reached this product
- *               priceChecked:
- *                 type: boolean
- *               reviewsViewed:
- *                 type: boolean
- *               specificationsViewed:
- *                 type: boolean
- *     responses:
- *       200:
- *         description: Product interaction tracked successfully
- */
-router.post("/track/product-view/:productId",
-  isValidId("productId"),
-  body("timeSpent").isNumeric().withMessage("Time spent must be a number"),
-  body("scrollDepth").optional().isFloat({ min: 0, max: 100 }),
-  validate,
-  trackProductInteraction
-);
-
-/**
- * @swagger
- * /api/v1/user/track/page-time:
- *   post:
- *     summary: Track page engagement time
- *     tags: [User Activity]
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - pageType
- *               - timeSpent
- *             properties:
- *               pageType:
- *                 type: string
- *               timeSpent:
- *                 type: number
- *               interactions:
- *                 type: object
- *     responses:
- *       200:
- *         description: Page engagement tracked successfully
- */
-router.post("/track/page-time",
-  body("pageType").notEmpty().withMessage("Page type is required"),
-  body("timeSpent").isNumeric().withMessage("Time spent must be a number"),
-  validate,
-  trackPageTime
 );
 
 export default router;

@@ -14,20 +14,6 @@ const createTransporter = () => {
 };
 
 /**
- * Generate a random OTP
- * @param {number} length - Length of OTP
- * @returns {string} - Generated OTP
- */
-export const generateOTP = (length = 6) => {
-    const digits = '0123456789';
-    let OTP = '';
-    for (let i = 0; i < length; i++) {
-        OTP += digits[Math.floor(Math.random() * 10)];
-    }
-    return OTP;
-};
-
-/**
  * Send OTP email for verification
  * @param {string} email - Recipient email
  * @param {string} otp - OTP to send
@@ -45,7 +31,7 @@ export const sendOTPEmail = async (email, otp, name) => {
             html: `
                 <h2>Welcome, ${name}!</h2>
                 <p>Your account verification code is: <strong>${otp}</strong></p>
-                <p>This code will expire in 10 minutes.</p>
+                <p>This code will expire in 5 minutes.</p>
             `
         };
 

@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 // Every call gets its own order key, unless the test sends one.
 export const call = async (method, path, { token, body, key = randomUUID() } = {}) => {
     const isForm = body instanceof FormData;
+    // A test can wait long for Docker. This lets Node first notice connections that the API closed.
+    await new Promise((resolve) => setTimeout(resolve, 10));
     const response = await fetch(`http://localhost:8001/api/v1${path}`, {
         method,
         headers: {

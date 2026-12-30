@@ -29,7 +29,7 @@ before(async () => {
     category = (await call("POST", "/admin/categories", { token: admin, body: { name: "Mugs" } })).data._id;
     mug = (await save("POST", "", "Red")).data._id;
 });
-after(() => docker("up", "-d", "--wait")); // for the next test file
+after(() => docker("start", "redis")); // for the next test file
 
 test("the second visitor gets the list from Redis", async () => {
     assert.deepEqual(await readNames(), ["Red", "Red", "Red"]);

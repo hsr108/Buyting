@@ -7,7 +7,7 @@ import { googleAuth } from "../controllers/auth/googleAuth.js";
 import { logoutUser } from "../controllers/auth/logoutUser.js";
 import { refreshAccessToken } from "../controllers/auth/refreshAccessToken.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
-import { requireMongo } from "../middlewares/requireMongo.middleware.js";
+import { requireRedis } from "../middlewares/requireRedis.middleware.js";
 
 // Import validation middleware
 import { userValidationRules, validate } from "../middlewares/validator.middleware.js";
@@ -107,7 +107,7 @@ const router = Router();
  *         createdAt:
  *           type: string
  *           format: date-time
- *           description: Timestamp when OTP was created (expires after 10 minutes)
+ *           description: Timestamp when OTP was created (expires after 5 minutes)
  *     AuthResponse:
  *       type: object
  *       properties:
@@ -267,7 +267,7 @@ const resendOTPValidation = [
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post("/register", registerValidation, requireMongo, registerUser);
+router.post("/register", registerValidation, requireRedis, registerUser);
 
 /**
  * @swagger
@@ -310,7 +310,7 @@ router.post("/register", registerValidation, requireMongo, registerUser);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post("/verify-email", verifyEmailValidation, requireMongo, verifyEmail);
+router.post("/verify-email", verifyEmailValidation, requireRedis, verifyEmail);
 
 /**
  * @swagger
@@ -349,7 +349,7 @@ router.post("/verify-email", verifyEmailValidation, requireMongo, verifyEmail);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post("/resend-otp", resendOTPValidation, requireMongo, resendOTP);
+router.post("/resend-otp", resendOTPValidation, requireRedis, resendOTP);
 
 /**
  * @swagger

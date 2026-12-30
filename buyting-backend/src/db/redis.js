@@ -1,6 +1,7 @@
 import Redis from "ioredis";
 
-// Redis only makes the shop faster. When it is down, requests fail at once here and PostgreSQL answers instead.
+// Redis keeps product lists and waiting sign-ups. When it is down, requests fail at once:
+// PostgreSQL answers for the lists, and only email sign-up has to wait.
 export const redis = new Redis({
     host: process.env.REDIS_HOST || "localhost",
     enableOfflineQueue: false,

@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-// MongoDB only keeps activity logs and waiting sign-ups, so the shop opens without it.
+// MongoDB only keeps activity logs, so the shop opens without it.
 // After the first connection, the driver reconnects by itself.
 const connectDB = async () => {
     try {

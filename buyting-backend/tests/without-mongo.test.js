@@ -9,6 +9,7 @@ import { PASSWORD } from "./helpers/createUser.js";
 import { emptyDatabase } from "./helpers/emptyDatabase.js";
 import { getStock } from "./helpers/getStock.js";
 import { connectLogs, waitForLog } from "./helpers/logs.js";
+import { readCode } from "./helpers/readCode.js";
 
 let ann, mug;
 const docker = (...args) =>
@@ -34,7 +35,7 @@ before(async () => {
     ann = await createBuyer("ann@example.com");
     mug = await createProduct({ name: "Mug", stock: 10 });
 });
-after(() => docker("up", "-d", "--wait")); // for the next test file
+after(() => docker("start", "mongo")); // for the next test file
 
 test("customers can buy when MongoDB stops", async () => {
     docker("stop", "mongo");
@@ -50,24 +51,21 @@ test("the shop also starts without MongoDB", async () => {
     assert.equal(await getStock(mug), 8);
 });
 
-test("only sign-up is paused, with a clear message", async () => {
-    const { status, message } = await call("POST", "/auth/register", { body: newUser });
-    assert.equal(status, 503);
-    assert.match(message, /Sign-up is not available/);
+test("new customers can sign up without MongoDB", async () => {
+    assert.equal((await call("POST", "/auth/register", { body: newUser })).status, 201);
+    await new Promise((resolve) => setTimeout(resolve, 500)); // the code needs a moment to reach the log
+    const body = { email: newUser.email, otp: readCode(newUser.email) };
+    assert.equal((await call("POST", "/auth/verify-email", { body })).status, 200);
 });
 
-test("logs and sign-up come back without a restart", async () => {
+test("logs come back without a restart", async () => {
     docker("start", "mongo");
-    const deadline = Date.now() + 40_000;
-    let status;
-    do {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        ({ status } = await call("POST", "/auth/register", { body: newUser }));
-    } while (status === 503 && Date.now() < deadline);
-    assert.equal(status, 201);
-
-    await addToBag(ann.token, mug, 1);
     const logs = await connectLogs();
-    assert.ok(await waitForLog(logs.collection("useractivities"), { activityType: "cart_add", productId: mug }));
+    let log;
+    for (let i = 0; i < 8 && !log; i++) { // the API tries again every 10 seconds
+        await addToBag(ann.token, mug, 1);
+        log = await waitForLog(logs.collection("useractivities"), { activityType: "cart_add", productId: mug });
+    }
+    assert.ok(log);
     await logs.close();
 });
